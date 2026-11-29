@@ -77,6 +77,12 @@ class RepoCase(unittest.TestCase):
         self.addCleanup(run.cleanup)
         return run
 
+    def call(self, *argv: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = cli.main(list(argv))
+        return code, out.getvalue()
+
 
 class InventoryTest(RepoCase):
     def test_scope_drops_vendored_and_hidden_directories_and_keeps_workflows(self):
@@ -641,6 +647,81 @@ class ModelCheckTest(RepoCase):
         two = {"a/pyproject.toml": "", "a/x.py": "x\n", "b/pyproject.toml": "", "b/y.py": "y\n", "a/A.tla": "", "a/A.cfg": "", "b/B.tla": "", "b/B.cfg": ""}
         self.assertEqual(tla.runnable_models(self.run_for(self.repo(two), projects=["a"]).inv), ["a/A.tla"])
 
+    def test_no_model_check_finding_moves_a_letter(self):
+        offer = self.rows({"pyproject.toml": "", "app.py": self.LOCKS})[".::model check"]
+        self.stand_in()
+        violated = self.rows({"pyproject.toml": "", "app.py": "x = 1\n", **self.model("Violated")})[".::model check::m/Violated.tla"]
+        model_rows = [offer, violated]
+        self.assertEqual([len(r.findings) for r in model_rows], [1, 1])
+        self.assertEqual([f.graded for r in model_rows for f in r.findings], [False, False])
+        bandit = row("bandit", ["security"], language="python")
+        bandit.add("a.py", 1, "security", "B602", "error", "shell=True")
+        bandit.add("a.py", 2, "security", "B101", "info", "assert used", graded=False, reason="test code")
+
+        def texts():
+            return {g.category: g.text for g in grade.grade([PROJECT], [bandit, *model_rows], set(CATEGORIES), False)}
+
+        before = texts()
+        for model_row in model_rows:
+            model_row.findings = []
+        self.assertEqual(before, texts())
+        self.assertIn("1 advisory", before["security"])
+
+    def only_model_rows(self):
+        def run_rows(run, rows, jobs):
+            for planned in rows:
+                if planned.tool == tla.TOOL:
+                    execute(run, planned)
+
+        return mock.patch.object(cli, "run_rows", run_rows)
+
+    def test_pr_mode_reads_only_a_model_the_pr_broke_as_new(self):
+        self.stand_in()
+        pass_text, violated_text = ((self.FIXTURES / f"{stem}.tla").read_text() for stem in ("Pass", "Violated"))
+        repo = self.repo(
+            {
+                "a/pyproject.toml": "",
+                "a/app.py": self.LOCKS,
+                "b/pyproject.toml": "",
+                "b/b.py": "x = 1\n",
+                **self.model("Violated", "b/m"),
+                "b/m/Spec.tla": pass_text,
+                "b/m/Spec.cfg": (self.FIXTURES / "Pass.cfg").read_text(),
+            }
+        )
+        git(repo.path, "branch", "base")
+        repo.write({"b/m/Spec.tla": violated_text})
+        repo.commit("break Spec")
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        run_dir = Path(holder.name)
+        with self.only_model_rows():
+            code, _ = self.call("scan", str(repo.path), "--pr", "base", "--run-dir", str(run_dir))
+        self.assertEqual(code, 0)
+        self.assertIn("model-check/none", (run_dir / "base" / "findings" / "a" / "model-check.tsv").read_text())
+        new = (run_dir / "new-findings.tsv").read_text().splitlines()
+        self.assertEqual(len(new), 1, new)
+        self.assertTrue(new[0].startswith("b/m/Spec.tla\t"), new)
+        self.assertIn("model-check/violated", new[0])
+
+    def test_rerun_reports_the_offer_cleared_once_a_model_passes(self):
+        self.stand_in()
+        repo = self.repo({"pyproject.toml": "", "app.py": self.LOCKS})
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        run_dir = Path(holder.name)
+        offer = run_dir / "findings" / "root" / "model-check.tsv"
+        with self.only_model_rows():
+            self.assertEqual(self.call("scan", str(repo.path), "--run-dir", str(run_dir))[0], 0)
+            self.assertIn("model-check/none", offer.read_text())
+            repo.write(self.model("Pass"))
+            repo.commit("add a model")
+            code, out = self.call("rerun", str(run_dir), "--tool", "model check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("model check (.): ok, 0 graded, 0 advisory or dropped\n", out)
+        self.assertIn("model check m/Pass.tla (.): ok, 0 graded, 0 advisory or dropped\n", out)
+        self.assertNotIn("model-check/none", offer.read_text())
+
 
 class RunnerTest(RepoCase):
     def run_one(self, job) -> Row:
@@ -1158,12 +1239,6 @@ class RunDirTest(RepoCase):
         bandit.add("src/a.py", 1, "security", "B602", "error", "shell=True").data["confidence"] = "HIGH"
         cli.write_all(run_dir, made["meta"], made["projects"], made["rows"], "test")
         return repo, run_dir
-
-    def call(self, *argv: str) -> tuple[int, str]:
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = cli.main(list(argv))
-        return code, out.getvalue()
 
     def test_plan_writes_the_inventory_and_every_row_without_running_anything(self):
         _, run_dir = self.scanned()
