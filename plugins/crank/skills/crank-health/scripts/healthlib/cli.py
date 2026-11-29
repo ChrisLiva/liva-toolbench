@@ -74,7 +74,7 @@ def run_rows(run: Run, rows: list[Row], jobs: int) -> None:
             row = futures[future]
             future.result()
             tail = "" if row.state == "ok" else f": {row.detail}"
-            say(f"[{n}/{len(pending)}] {row.state:<13} {row.tool} ({row.project}) {row.seconds:.1f}s{tail}")
+            say(f"[{n}/{len(pending)}] {row.state:<13} {row.label} ({row.project}) {row.seconds:.1f}s{tail}")
 
 
 def read_ownership(repo: Path, inventory: inv.Inventory, list_unowned: bool) -> None:
@@ -150,11 +150,11 @@ def digest(run_dir: Path, rows: list[Row], grades: list[grading.Grade], stage: s
     print("rows: " + ", ".join(f"{n} {state}" for state, n in sorted(states.items())))
     for row in rows:
         if row.state in ("error", "timeout", "not-available"):
-            print(f"  {row.state}: {row.tool} ({row.project}): {row.detail}")
+            print(f"  {row.state}: {row.label} ({row.project}): {row.detail}")
     checks: dict[str, list[str]] = {}
     for row in rows:
         for note in (n for n in row.notes if n.startswith("check:")):
-            checks.setdefault(note, []).append(f"{row.tool} ({row.project})")
+            checks.setdefault(note, []).append(f"{row.label} ({row.project})")
     for note, where in checks.items():
         print(f"  {note} [{', '.join(where)}]")
     print("read next: grades.md, inventory.md, tools.md, summary/*.md, findings/<project>/<tool>.tsv")
@@ -425,10 +425,10 @@ def print_rerun(fresh: list[Row], kept: list[tuple[Row, Row]]) -> None:
     kept_old = {new.key: old for old, new in kept}
     for row in fresh:
         if (old := kept_old.get(row.key)) is not None:
-            print(f"{row.tool} ({row.project}): rerun ended {row.state}: {row.detail}; kept the previous ok row and its {len(old.findings)} findings")
+            print(f"{row.label} ({row.project}): rerun ended {row.state}: {row.detail}; kept the previous ok row and its {len(old.findings)} findings")
             continue
         graded = sum(1 for f in row.findings if f.graded)
-        print(f"{row.tool} ({row.project}): {row.state}, {graded} graded, {len(row.findings) - graded} advisory or dropped")
+        print(f"{row.label} ({row.project}): {row.state}, {graded} graded, {len(row.findings) - graded} advisory or dropped")
 
 
 def rerun_wanted(row: Row, opts) -> bool:

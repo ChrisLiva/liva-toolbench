@@ -91,13 +91,13 @@ def tools_md(meta: dict, rows: list[Row]) -> str:
         "",
     ]
     body = [
-        [r.project, r.category, r.tool, r.version, r.provenance, r.scope if r.job or r.state == "ok" else "", _state(r)]
+        [r.project, r.category, r.label, r.version, r.provenance, r.scope if r.job or r.state == "ok" else "", _state(r)]
         for r in rows
     ]
     out += _table(["project", "category", "tool", "version", "provenance", "scope", "state"], body)
     out += ["", "## Commands", "", "Each row's commands as they ran: versions pinned, exit code and seconds beside them.", ""]
     for row in (r for r in rows if r.commands):
-        out += [f"### {row.project} · {row.tool}", ""]
+        out += [f"### {row.project} · {row.label}", ""]
         for command in row.commands:
             out += _command_md(command)
     return "\n".join(out) + "\n"
@@ -171,7 +171,7 @@ def summary_md(title: str, inventory_line: str, rows: list[Row]) -> str:
 
 def _tool_name(row: Row) -> str:
     """A repo-wide tool that ran per project carries the project beside its name."""
-    return row.tool if row.language != "repo-wide" or row.project == "repo" else f"{row.tool} ({row.project})"
+    return row.label if row.language != "repo-wide" or row.project == "repo" else f"{row.label} ({row.project})"
 
 
 def _tool_cells(row: Row) -> list:
@@ -242,6 +242,7 @@ def row_record(row: Row) -> dict:
         "language": row.language,
         "categories": list(row.categories),
         "tool": row.tool,
+        "subject": row.subject,
         "version": row.version,
         "provenance": row.provenance,
         "scope": row.scope,
@@ -266,6 +267,7 @@ def row_from(record: dict) -> Row:
         language=record["language"],
         categories=tuple(record["categories"]),
         tool=record["tool"],
+        subject=record.get("subject", ""),
     )
     for name in ("version", "provenance", "scope", "state", "detail", "budget", "seconds", "commands", "notes", "raw"):
         setattr(row, name, record[name])

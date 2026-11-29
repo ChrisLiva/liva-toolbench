@@ -167,6 +167,7 @@ class Row:
     language: str
     categories: tuple[str, ...]
     tool: str
+    subject: str = ""  # what keeps two rows of one tool in one project apart; empty for the usual one row
     version: str = ""
     provenance: str = ""
     scope: str = "project"
@@ -194,11 +195,15 @@ class Row:
 
     @property
     def key(self) -> str:
-        return f"{self.project}::{self.tool}"
+        return f"{self.project}::{self.tool}::{self.subject}" if self.subject else f"{self.project}::{self.tool}"
+
+    @property
+    def label(self) -> str:
+        return f"{self.tool} {self.subject}" if self.subject else self.tool
 
     @property
     def slug(self) -> str:
-        return re.sub(r"[^A-Za-z0-9._-]+", "-", self.tool)
+        return re.sub(r"[^A-Za-z0-9._-]+", "-", f"{self.tool}-{self.subject}" if self.subject else self.tool)
 
     @property
     def folder(self) -> str:

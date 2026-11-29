@@ -49,7 +49,7 @@ def _why_not(rows: list[Row], category: str, profile_note: str) -> str:
     reasons = []
     for row in rows:
         if category in row.categories and (row.state != "ok" or row.unmeasured):
-            reasons.append(f"{row.tool}: {row.unmeasured or row.detail or row.state}")
+            reasons.append(f"{row.label}: {row.unmeasured or row.detail or row.state}")
     reasons = list(dict.fromkeys(reasons))
     shown = "; ".join(reasons[:4]) + (f"; … {len(reasons) - 4} more" if len(reasons) > 4 else "")
     return shown or profile_note
