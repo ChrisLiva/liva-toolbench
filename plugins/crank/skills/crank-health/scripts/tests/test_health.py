@@ -562,7 +562,7 @@ class ModelCheckTest(RepoCase):
 
     def test_each_model_gets_its_own_row(self):
         log = self.stand_in()
-        files = {"pyproject.toml": "", "app.py": "x = 1\n", "m/Evil.class": "x", "m/sub/X.tla": "", **self.model("Pass"), **self.model("Violated"), **self.model("Broken")}
+        files = {"pyproject.toml": "", "app.py": "x = 1\n", "m/Evil.class": "x", "m/sub/X.tla": "", **self.model("Pass"), **self.model("Violated"), **self.model("Broken"), **self.model("Deadlock")}
         repo = self.repo(files)
         (repo.path / "m" / "Alias.tla").symlink_to("Pass.tla")
         repo.commit("alias")
@@ -574,12 +574,14 @@ class ModelCheckTest(RepoCase):
         self.assertEqual((finding.rule, finding.file, finding.severity, finding.status), ("model-check/violated", "m/Violated.tla", "warning", "advisory"))
         self.assertEqual(finding.message, "invariant violated: Invariant TypeOK is violated.")
         self.assertEqual((broken.state, broken.detail, broken.findings), ("error", "Parsing or semantic analysis failed.", []))
+        (deadlock,) = found[".::model check::m/Deadlock.tla"].findings
+        self.assertEqual(deadlock.message, "deadlock violated: Deadlock reached.")
         self.assertIn("STARTMSG 2217", (run.run_dir / violated.raw[0]).read_text())
 
         calls = self.calls(log)
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(calls), 4)
         for call in calls:
-            self.assertEqual(call["dir"], sorted(f"{s}{ext}" for s in ("Broken", "Pass", "Violated") for ext in (".cfg", ".tla")))
+            self.assertEqual(call["dir"], sorted(f"{s}{ext}" for s in ("Broken", "Deadlock", "Pass", "Violated") for ext in (".cfg", ".tla")))
             _, jar, *tlc, meta, config_flag, config, source = call["argv"]
             self.assertEqual(jar, str(run.scratch / "tla" / "tla2tools.jar"))
             self.assertEqual(tlc, ["tlc2.TLC", "-tool", "-workers", "1", "-metadir"])
@@ -643,9 +645,12 @@ class ModelCheckTest(RepoCase):
 
     def test_runnable_models_skip_test_dirs_and_keep_specs(self):
         files = {"tests/A.tla": "", "tests/A.cfg": "", "fixtures/B.tla": "", "fixtures/B.cfg": "", "specs/C.tla": "", "specs/C.cfg": "", "D.cfg": "", "E.tla": ""}
-        self.assertEqual(tla.runnable_models(self.run_for(self.repo(files)).inv), ["specs/C.tla"])
+        def planned(repo_files, **kw):
+            return [r.subject for r in cli.plan_rows(self.run_for(self.repo(repo_files), **kw)) if r.subject]
+
+        self.assertEqual(planned({"pyproject.toml": "", "app.py": "x = 1\n", **files}), ["specs/C.tla"])
         two = {"a/pyproject.toml": "", "a/x.py": "x\n", "b/pyproject.toml": "", "b/y.py": "y\n", "a/A.tla": "", "a/A.cfg": "", "b/B.tla": "", "b/B.cfg": ""}
-        self.assertEqual(tla.runnable_models(self.run_for(self.repo(two), projects=["a"]).inv), ["a/A.tla"])
+        self.assertEqual(planned(two, projects=["a"]), ["a/A.tla"])
 
     def test_no_model_check_finding_moves_a_letter(self):
         offer = self.rows({"pyproject.toml": "", "app.py": self.LOCKS})[".::model check"]
