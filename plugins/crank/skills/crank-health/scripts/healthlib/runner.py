@@ -40,6 +40,7 @@ INSTALL_HINTS = {
     "osv-scanner": "brew install osv-scanner",
     "cmake": "brew install cmake",
     "meson": "brew install meson",
+    "java": "brew install --cask temurin, or https://adoptium.net (11+)",
 }
 
 

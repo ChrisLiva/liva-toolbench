@@ -1,24 +1,39 @@
 """The model check row: offers a first TLA+ model where the code interleaves.
 
 The offer reads a project's non-test source files and executes nothing. It stays silent when a
-runnable model (`X.tla` with `X.cfg` beside it) is committed.
+runnable model (`X.tla` with `X.cfg` beside it) is committed. A runnable model gets TLC, whose exit
+code is the verdict.
 """
 
 from __future__ import annotations
 
+import hashlib
+import http.client
 import posixpath
 import re
+import shutil
+import urllib.request
 from functools import partial
+from pathlib import Path
 
 from . import grade, runner
 from . import inventory as inv
-from .runner import Row, Run
+from .runner import INSTALL_HINTS, Failed, Row, Run, Unavailable
 
 TOOL = "model check"
 # This skip rule is the model check's own, not `inv.is_test_path`: it drops the test directories
 # and keeps `spec/` and `specs/`, where a model lives (spec decision 7).
 SKIP_DIRS = {"test", "tests", "__tests__", "e2e", "testing"}
 CAP = 5
+BUDGET = 60
+FETCH_TIMEOUT = 60
+PROBE_BUDGET = 10
+JAVA = ("java",)  # the one stand-in point for the command, with `_download` for the fetch
+JAR_URL = "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar"
+JAR_SHA256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+VIOLATIONS = {10: "assumption", 11: "deadlock", 12: "invariant", 13: "liveness", 14: "assertion"}
+MESSAGE = re.compile(r"@!@!@STARTMSG (\d+):(\d+) @!@!@\n(.*?)\n?@!@!@ENDMSG \1 @!@!@", re.S)
+DISTINCT = re.compile(r"(\d+) distinct states found")
 STRONG = {"lock", "lease", "cas", "channel", "rowlock"}
 COMMENT_PREFIXES = ("#", "//", "*", "/*")
 
@@ -116,7 +131,76 @@ def offer(run: Run, project: inv.Project) -> Row:
 
 
 def plan_models(run: Run) -> list[Row]:
-    return []
+    rows = []
+    for index, rel in enumerate(runnable_models(run.inv)):
+        row = Row(project=home(run.inv, rel), language="repo-wide", categories="test quality", tool=TOOL, subject=rel, budget=BUDGET)
+        if index < CAP:
+            row.job = partial(_check, run, index)
+        else:
+            row.skip(f"past the {CAP}-model cap")
+        rows.append(row)
+    return rows
+
+
+def _download(url: str, timeout: float) -> bytes:
+    return urllib.request.urlopen(url, timeout=timeout).read()
+
+
+def _java(run: Run) -> None:
+    def probe() -> None:
+        problem = f"no working Java runtime: {INSTALL_HINTS['java']}"
+        try:
+            done = run.exec(None, [*JAVA, "-version"], budget=PROBE_BUDGET)
+        except (Unavailable, TimeoutError) as exc:
+            raise Unavailable(problem) from exc
+        if done.code != 0:
+            raise Unavailable(problem)
+
+    run.once("tla:java", probe)
+
+
+def _jar(run: Run) -> Path:
+    def fetch() -> Path:
+        try:
+            data = _download(JAR_URL, FETCH_TIMEOUT * run.budget_scale)
+        except (OSError, http.client.HTTPException) as exc:
+            raise Unavailable(f"tla2tools.jar not fetched: {exc}") from exc
+        path = run.scratch_dir("tla") / "tla2tools.jar"
+        path.write_bytes(data)
+        if hashlib.sha256(data).hexdigest() != JAR_SHA256:
+            path.unlink()
+            raise Failed("tla2tools.jar sha256 mismatch")
+        return path
+
+    return run.once("tla:jar", fetch)
+
+
+def _check(run: Run, index: int, row: Row) -> None:
+    _java(run)
+    jar = _jar(run)
+    model = run.repo / row.subject
+    copy = run.temp_dir("tla", str(index), "model")
+    meta = run.temp_dir("tla", str(index), "meta")
+    try:
+        for entry in sorted(model.parent.iterdir()):
+            if entry.suffix in (".tla", ".cfg") and entry.is_file() and not entry.is_symlink():
+                shutil.copyfile(entry, copy / entry.name)
+        argv = [*JAVA, "-cp", jar, "tlc2.TLC", "-tool", "-workers", "1", "-metadir", meta]
+        done = run.exec(row, [*argv, "-config", copy / model.with_suffix(".cfg").name, copy / model.name], cwd=copy)
+    finally:
+        shutil.rmtree(copy.parent, ignore_errors=True)
+    output = done.stdout + done.stderr
+    run.save(row, f"{row.slug}.txt", output)
+    messages = [(int(m.group(2)), m.group(3)) for m in MESSAGE.finditer(output)]
+    first = next((body.strip().splitlines()[0].strip() for severity, body in messages if severity == 1 and body.strip()), "")
+    if done.code == 0 or done.code in VIOLATIONS:
+        counts = DISTINCT.findall(output)
+        row.unmeasured = f"{counts[-1]} distinct states" if counts else "no state count in the output"
+    if done.code in VIOLATIONS:
+        message = f"{VIOLATIONS[done.code]} violated: {first}"
+        row.add(row.subject, "", "test quality", "violated", "warning", message, graded=False, reason="the model and the code disagree")
+    elif done.code != 0:
+        raise Failed(first or done.first_error)
 
 
 def _offer(run: Run, project: inv.Project, row: Row) -> None:

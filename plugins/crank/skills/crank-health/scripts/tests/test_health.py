@@ -4,12 +4,17 @@
 """
 
 import contextlib
+import hashlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -452,14 +457,58 @@ class PropertyTest(RepoCase):
 
 class ModelCheckTest(RepoCase):
     LOCKS = "import threading\na = threading.Lock()\nb = threading.Lock()\nt = threading.Thread(target=a)\n"
+    FIXTURES = Path(__file__).resolve().parent / "fixtures" / "tla"
+    JAR = b"jar"
 
-    def rows(self, files: dict[str, str], **kw) -> dict[str, Row]:
-        run = self.run_for(self.repo(files), **kw)
+    def setUp(self):
+        self.downloads = 0
+        self.patch_tla(("crank-health-no-such-binary",), OSError("no network"))
+
+    def patch_tla(self, java, download, delay=0.0) -> None:
+        def fetch(url, timeout):
+            self.downloads += 1
+            time.sleep(delay)
+            if isinstance(download, BaseException):
+                raise download
+            return download
+
+        for patch in (
+            mock.patch.object(tla, "JAVA", java),
+            mock.patch.object(tla, "_download", fetch),
+            mock.patch.object(tla, "JAR_SHA256", hashlib.sha256(self.JAR).hexdigest()),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def stand_in(self, env=None, download=JAR, delay=0.0) -> Path:
+        """Swap the defaults (no Java, no network) for the fake `java` and a jar fetch; returns
+        the file the fake logs each TLC call to."""
+        log = Path(tempfile.mkdtemp(prefix="fake-java-")) / "log"
+        self.addCleanup(shutil.rmtree, log.parent, ignore_errors=True)
+        patch = mock.patch.dict(os.environ, {"FAKE_JAVA_LOG": str(log), **(env or {})})
+        patch.start()
+        self.addCleanup(patch.stop)
+        if "FAKE_JAVA_VERSION_EXIT" not in (env or {}):
+            os.environ.pop("FAKE_JAVA_VERSION_EXIT", None)
+        self.patch_tla((sys.executable, str(self.FIXTURES / "fake_java.py")), download, delay)
+        return log
+
+    def model(self, stem: str, directory: str = "m") -> dict[str, str]:
+        return {f"{directory}/{stem}{ext}": (self.FIXTURES / f"{stem}{ext}").read_text() for ext in (".tla", ".cfg")}
+
+    def calls(self, log: Path) -> list[dict]:
+        return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+    def scan(self, repo: Repo, **kw) -> tuple[Run, dict[str, Row]]:
+        run = self.run_for(repo, **kw)
         run.which = lambda name: None
         found = {r.key: r for r in cli.plan_rows(run) if r.tool == tla.TOOL}
         for row in found.values():
             execute(run, row)
-        return found
+        return run, found
+
+    def rows(self, files: dict[str, str], **kw) -> dict[str, Row]:
+        return self.scan(self.repo(files), **kw)[1]
 
     def test_the_offer_fires_on_interleaving_code_and_nowhere_else(self):
         base = {"pyproject.toml": "", "app.py": self.LOCKS, "tests/test_app.py": "threading.Lock()\n" * 9}
@@ -471,6 +520,7 @@ class ModelCheckTest(RepoCase):
         self.assertIn("spawn 1", finding.message)
         self.assertNotIn("app.py", finding.message)
         self.assertEqual(row.notes, ["top file: app.py (lock, spawn)"])
+        self.assertEqual(self.downloads, 0)
 
         one_strong = "a = threading.Lock()\nt = threading.Thread(target=a)\n"
         row = self.rows({**base, "app.py": one_strong})[".::model check"]
@@ -478,6 +528,7 @@ class ModelCheckTest(RepoCase):
         self.assertEqual(row.unmeasured, "lock 1, spawn 1 in non-test source")
         one_kind = self.rows({**base, "app.py": "a = threading.Lock()\nb = threading.Lock()\n"})[".::model check"]
         self.assertEqual(one_kind.findings, [])
+        self.assertEqual(self.downloads, 0)
 
         both = {"pyproject.toml": "", "app.py": "a = threading.Lock()\n", "web.ts": "const m = new Mutex()\nconst w = new Worker(x)\n"}
         (finding,) = self.rows(both)[".::model check"].findings
@@ -490,14 +541,99 @@ class ModelCheckTest(RepoCase):
         )
 
         spec = {**base, "spec/Lease.tla": "", "spec/Lease.cfg": ""}
-        self.assertEqual(self.rows(spec)[".::model check"].findings, [])
+        found = self.rows(spec)
+        self.assertEqual(found[".::model check"].findings, [])
+        model = found[".::model check::spec/Lease.tla"]
+        self.assertEqual(model.state, "not-available")
+        self.assertIn("brew install --cask temurin, or https://adoptium.net (11+)", model.detail)
 
         two = {"a/pyproject.toml": "", "a/app.py": self.LOCKS, "b/pyproject.toml": "", "b/app.py": self.LOCKS}
         rows = self.rows({**two, "models/M.tla": "", "models/M.cfg": ""})
-        self.assertEqual([r.findings for r in rows.values()], [[], []])
+        self.assertEqual([r.findings for r in rows.values() if not r.subject], [[], []])
         rows = self.rows({**two, "b/models/M.tla": "", "b/models/M.cfg": ""})
         self.assertEqual(len(rows["a::model check"].findings), 1)
         self.assertEqual(rows["b::model check"].findings, [])
+
+    def test_each_model_gets_its_own_row(self):
+        log = self.stand_in()
+        files = {"pyproject.toml": "", "app.py": "x = 1\n", "m/Evil.class": "x", "m/sub/X.tla": "", **self.model("Pass"), **self.model("Violated"), **self.model("Broken")}
+        repo = self.repo(files)
+        (repo.path / "m" / "Alias.tla").symlink_to("Pass.tla")
+        repo.commit("alias")
+        run, found = self.scan(repo)
+        passed, violated, broken = (found[f".::model check::m/{s}.tla"] for s in ("Pass", "Violated", "Broken"))
+        self.assertEqual((passed.state, passed.findings, passed.unmeasured), ("ok", [], "3 distinct states"))
+        self.assertEqual(violated.state, "ok")
+        (finding,) = violated.findings
+        self.assertEqual((finding.rule, finding.file, finding.severity, finding.status), ("model-check/violated", "m/Violated.tla", "warning", "advisory"))
+        self.assertEqual(finding.message, "invariant violated: Invariant TypeOK is violated.")
+        self.assertEqual((broken.state, broken.detail, broken.findings), ("error", "Parsing or semantic analysis failed.", []))
+        self.assertIn("STARTMSG 2217", (run.run_dir / violated.raw[0]).read_text())
+
+        calls = self.calls(log)
+        self.assertEqual(len(calls), 3)
+        for call in calls:
+            self.assertEqual(call["dir"], sorted(f"{s}{ext}" for s in ("Broken", "Pass", "Violated") for ext in (".cfg", ".tla")))
+            _, jar, *tlc, meta, config_flag, config, source = call["argv"]
+            self.assertEqual(jar, str(run.scratch / "tla" / "tla2tools.jar"))
+            self.assertEqual(tlc, ["tlc2.TLC", "-tool", "-workers", "1", "-metadir"])
+            copy = Path(source).parent
+            self.assertEqual((config_flag, config), ("-config", str(copy / f"{Path(source).stem}.cfg")))
+            for path in (Path(meta), copy):
+                self.assertFalse(path.is_relative_to(repo.path))
+                self.assertFalse(path.exists())
+        run.cleanup()
+        status = subprocess.run(["git", "-C", str(repo.path), "status", "--porcelain"], capture_output=True, text=True, check=True)
+        self.assertEqual(status.stdout, "")
+
+    def test_the_sixth_model_is_skipped(self):
+        self.stand_in()
+        files = {"pyproject.toml": "", "app.py": "x = 1\n"}
+        for n in range(1, 7):
+            files.update(self.model("Pass", f"m{n}"))
+        found = self.rows(files)
+        self.assertEqual([found[f".::model check::m{n}/Pass.tla"].state for n in range(1, 7)], ["ok"] * 5 + ["skipped"])
+        self.assertIn("5-model cap", found[".::model check::m6/Pass.tla"].detail)
+
+    def test_without_java_or_the_jar_the_row_says_why(self):
+        files = {"pyproject.toml": "", "app.py": "x = 1\n", **self.model("Pass")}
+        key = ".::model check::m/Pass.tla"
+
+        self.stand_in({"FAKE_JAVA_VERSION_EXIT": "1"})
+        row = self.rows(files)[key]
+        self.assertEqual(row.state, "not-available")
+        self.assertIn("brew install --cask temurin, or https://adoptium.net (11+)", row.detail)
+        self.assertEqual(self.downloads, 0)
+
+        self.stand_in(download=urllib.error.URLError("offline"))
+        row = self.rows(files)[key]
+        self.assertEqual(row.state, "not-available")
+        self.assertIn("tla2tools.jar not fetched", row.detail)
+
+        log = self.stand_in(download=b"wrong")
+        run, found = self.scan(self.repo(files))
+        self.assertEqual((found[key].state, found[key].detail), ("error", "tla2tools.jar sha256 mismatch"))
+        self.assertFalse((run.scratch / "tla" / "tla2tools.jar").exists())
+        self.assertEqual(self.calls(log), [])
+
+        self.stand_in(delay=0.3)
+        self.downloads = 0
+        run = self.run_for(self.repo({**files, **self.model("Pass", "n")}))
+        run.which = lambda name: None
+        rows = [r for r in cli.plan_rows(run) if r.subject]
+        cli.run_rows(run, rows, 4)
+        self.assertEqual(([r.state for r in rows], self.downloads), (["ok", "ok"], 1))
+
+    def test_a_model_over_budget_is_killed(self):
+        log = self.stand_in()
+        files = {"pyproject.toml": "", "app.py": "x = 1\n", "m/Slow.tla": "---- MODULE Slow ----\n====\n", "m/Slow.cfg": "INIT Init\n"}
+        with mock.patch.object(tla, "BUDGET", 1):
+            row = self.rows(files)[".::model check::m/Slow.tla"]
+        self.assertEqual(row.state, "timeout")
+        self.assertLess(row.seconds, 10)
+        (call,) = self.calls(log)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(call["pid"], 0)
 
     def test_runnable_models_skip_test_dirs_and_keep_specs(self):
         files = {"tests/A.tla": "", "tests/A.cfg": "", "fixtures/B.tla": "", "fixtures/B.cfg": "", "specs/C.tla": "", "specs/C.cfg": "", "D.cfg": "", "E.tla": ""}
