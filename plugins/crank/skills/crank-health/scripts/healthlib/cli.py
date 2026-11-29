@@ -18,7 +18,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from . import common, cpp, csharp, go, jsts, properties, python, report, settle
+from . import common, cpp, csharp, go, jsts, properties, python, report, settle, tla
 from . import grade as grading
 from . import inventory as inv
 from .runner import CATEGORIES, Finding, Row, Run, execute, ok_findings
@@ -53,6 +53,7 @@ def path_facts(run: Run) -> dict[str, str]:
 def plan_rows(run: Run) -> list[Row]:
     rows: list[Row] = []
     for project in run.inv.scanned():
+        planned_here = len(rows)
         real = [lang for lang in project.files if lang not in project.fixture_only]
         for language in report.LANGUAGE_ORDER:
             if language not in project.files:
@@ -62,6 +63,9 @@ def plan_rows(run: Run) -> list[Row]:
             planned = MODULES[language].plan(run, project)
             if planned:
                 rows += [*planned, properties.plan(run, project, language)]
+        if len(rows) > planned_here:
+            rows.append(tla.offer(run, project))
+    rows += tla.plan_models(run)
     rows += common.plan(run)
     return [r for r in rows if set(r.categories) & run.only]
 

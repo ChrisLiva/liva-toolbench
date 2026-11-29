@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from healthlib import cli, common, cpp, go, grade, jsts, python, report, settle  # noqa: E402
+from healthlib import cli, common, cpp, go, grade, jsts, python, report, settle, tla  # noqa: E402
 from healthlib import inventory as inv  # noqa: E402
 from healthlib.runner import CATEGORIES, Done, Failed, Finding, Metric, Row, Run, execute, sarif_results  # noqa: E402
 
@@ -448,6 +448,62 @@ class PropertyTest(RepoCase):
         grades = grade.grade([inv.ProjectRecord(dir=".", lines={"python": 1}, files={"python": 1}, asset_lines={})], [row], set(CATEGORIES), False)
         (quality,) = [g for g in grades if g.category == "test quality"]
         self.assertEqual(quality.text, "not assessed (property tests: no property test in 0 test files)")
+
+
+class ModelCheckTest(RepoCase):
+    LOCKS = "import threading\na = threading.Lock()\nb = threading.Lock()\nt = threading.Thread(target=a)\n"
+
+    def rows(self, files: dict[str, str], **kw) -> dict[str, Row]:
+        run = self.run_for(self.repo(files), **kw)
+        run.which = lambda name: None
+        found = {r.key: r for r in cli.plan_rows(run) if r.tool == tla.TOOL}
+        for row in found.values():
+            execute(run, row)
+        return found
+
+    def test_the_offer_fires_on_interleaving_code_and_nowhere_else(self):
+        base = {"pyproject.toml": "", "app.py": self.LOCKS, "tests/test_app.py": "threading.Lock()\n" * 9}
+        row = self.rows({**base, "app.py": "# threading.Lock()\n" + self.LOCKS})[".::model check"]
+        (finding,) = row.findings
+        self.assertEqual((finding.rule, finding.file, finding.severity, finding.status), ("model-check/none", "pyproject.toml", "info", "advisory"))
+        self.assertEqual(finding.reason, "an offer, never graded")
+        self.assertIn("lock 2", finding.message)
+        self.assertIn("spawn 1", finding.message)
+        self.assertNotIn("app.py", finding.message)
+        self.assertEqual(row.notes, ["top file: app.py (lock, spawn)"])
+
+        one_strong = "a = threading.Lock()\nt = threading.Thread(target=a)\n"
+        row = self.rows({**base, "app.py": one_strong})[".::model check"]
+        self.assertEqual((row.state, row.findings), ("ok", []))
+        self.assertEqual(row.unmeasured, "lock 1, spawn 1 in non-test source")
+        one_kind = self.rows({**base, "app.py": "a = threading.Lock()\nb = threading.Lock()\n"})[".::model check"]
+        self.assertEqual(one_kind.findings, [])
+
+        both = {"pyproject.toml": "", "app.py": "a = threading.Lock()\n", "web.ts": "const m = new Mutex()\nconst w = new Worker(x)\n"}
+        (finding,) = self.rows(both)[".::model check"].findings
+        self.assertEqual(finding.rule, "model-check/none")
+
+        ranked = {**base, "many.py": "threading.Lock()\n" * 4, "one.py": "threading.Thread(x)\n", "two.py": "threading.Event()\n"}
+        self.assertEqual(
+            self.rows(ranked)[".::model check"].notes,
+            ["top file: app.py (lock, spawn)", "top file: many.py (lock)", "top file: one.py (spawn)"],
+        )
+
+        spec = {**base, "spec/Lease.tla": "", "spec/Lease.cfg": ""}
+        self.assertEqual(self.rows(spec)[".::model check"].findings, [])
+
+        two = {"a/pyproject.toml": "", "a/app.py": self.LOCKS, "b/pyproject.toml": "", "b/app.py": self.LOCKS}
+        rows = self.rows({**two, "models/M.tla": "", "models/M.cfg": ""})
+        self.assertEqual([r.findings for r in rows.values()], [[], []])
+        rows = self.rows({**two, "b/models/M.tla": "", "b/models/M.cfg": ""})
+        self.assertEqual(len(rows["a::model check"].findings), 1)
+        self.assertEqual(rows["b::model check"].findings, [])
+
+    def test_runnable_models_skip_test_dirs_and_keep_specs(self):
+        files = {"tests/A.tla": "", "tests/A.cfg": "", "fixtures/B.tla": "", "fixtures/B.cfg": "", "specs/C.tla": "", "specs/C.cfg": "", "D.cfg": "", "E.tla": ""}
+        self.assertEqual(tla.runnable_models(self.run_for(self.repo(files)).inv), ["specs/C.tla"])
+        two = {"a/pyproject.toml": "", "a/x.py": "x\n", "b/pyproject.toml": "", "b/y.py": "y\n", "a/A.tla": "", "a/A.cfg": "", "b/B.tla": "", "b/B.cfg": ""}
+        self.assertEqual(tla.runnable_models(self.run_for(self.repo(two), projects=["a"]).inv), ["a/A.tla"])
 
 
 class RunnerTest(RepoCase):
