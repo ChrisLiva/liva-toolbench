@@ -17,8 +17,9 @@ whose properties kill mutants, and a letter for owning a library would count it 
 
 ## Reading the row
 
-The row's metric and the test-quality basis in `grades.md` read `hypothesis in 4 of 31 test
-files`. The count is files that import the library, not properties, and only files the
+The row's metric reads `hypothesis in 4 of 31 test files`, and so does `grades.md`'s
+test-quality basis when the row is among the first four reasons it lists (a later one reads
+`… N more`). The count is files that import the library, not properties, and only files the
 inventory calls tests (`tests/`, `test_*.py`, `*_test.go`, `*.test.ts`, `*Tests.cs`,
 `*_test.cpp`) are read: a suite kept elsewhere reads as zero, so check where the repo keeps
 its tests before you believe a zero.
