@@ -8,10 +8,10 @@ this when you open a run dir, rule on findings, or need a tool run again.
 | file | holds |
 | --- | --- |
 | `inventory.md` | scope, projects, lines per language, owned tools, what is on PATH ([inventory.md](inventory.md)) |
-| `tools.md` | one row per (project × tool) with version, provenance and state; then every command as it ran |
+| `tools.md` | one row per (project × tool) with version, provenance and state; then every command as it ran. A tool that keeps several rows in one project (the model check, one per model) names each by its subject: `model check m/Pass.tla` |
 | `grades.md` | eight letters per project and for the rollup, each with its arithmetic |
 | `summary/<language>--<project>.md`, `summary/repo-wide.md` | per tool: state, graded and advisory counts, metric, top rules, notes |
-| `findings/<project>/<tool>.tsv` | one row per finding, in the schema below |
+| `findings/<project>/<tool>.tsv` | one row per finding, in the schema below; a row named by its subject writes `findings/<project>/model-check-m-Pass.tla.tsv` |
 | `raw/<project>/` | each tool's output, with source excerpts and secret fields removed |
 | `config/`, `lists/` | the skill's default configs and the file lists the recorded commands read |
 | `scope.txt`, `footprint.txt` | the in-scope files; the repo's dirty state before any tool ran |
