@@ -33,8 +33,9 @@ Model row. Read the state first:
 | `skipped` | the model is past the cap in [Runnable models](#runnable-models) |
 
 Where to look: the notes of both kinds sit on the row in `summary/repo-wide.md` under
-`## Notes` and in `results.json`; the counts (the metric text) also sit in `grades.md`'s
-test-quality basis, beside `not assessed`. A violated model's full TLC output, the
+`## Notes` and in `results.json`; the counts (the metric text) sit in `results.json` too, and
+in `grades.md`'s test-quality basis only when the row is among the first four reasons it lists
+(a later one reads `… N more`). A violated model's full TLC output, the
 counterexample included, is in `raw/<project>/` (`repo` for a model outside every project), in
 the file named for the row.
 
