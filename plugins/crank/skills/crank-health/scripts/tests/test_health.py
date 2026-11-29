@@ -715,7 +715,8 @@ class ModelCheckTest(RepoCase):
         holder = tempfile.TemporaryDirectory()
         self.addCleanup(holder.cleanup)
         run_dir = Path(holder.name)
-        offer = run_dir / "findings" / "root" / "model-check.tsv"
+        findings = run_dir / "findings" / "root"
+        offer = findings / "model-check.tsv"
         with self.only_model_rows():
             self.assertEqual(self.call("scan", str(repo.path), "--run-dir", str(run_dir))[0], 0)
             self.assertIn("model-check/none", offer.read_text())
@@ -727,12 +728,17 @@ class ModelCheckTest(RepoCase):
         self.assertIn("model check m/Pass.tla (.): ok, 0 graded, 0 advisory or dropped\n", out)
         self.assertNotIn("model-check/none", offer.read_text())
 
-        repo.write(self.model("Violated"))
-        repo.commit("add a violated model")
+        repo.write({**self.model("Violated"), **self.model("Deadlock")})
+        repo.commit("add two violated models")
         with self.only_model_rows():
+            self.assertEqual(self.call("rerun", str(run_dir), "--tool", "model check")[0], 0)
             code, out = self.call("rerun", str(run_dir), "--tool", "model check m/Violated.tla")
         self.assertEqual(code, 0, out)
         self.assertEqual([line for line in out.splitlines() if line.startswith("model check")], ["model check m/Violated.tla (.): ok, 0 graded, 1 advisory or dropped"])
+        for stem, kind in (("Violated", "invariant"), ("Deadlock", "deadlock")):
+            (line,) = (findings / f"model-check-m-{stem}.tla.tsv").read_text().splitlines()
+            self.assertIn(f"\t{kind} violated: ", line)
+        self.assertIn("| model check m/Deadlock.tla |", (run_dir / "tools.md").read_text())
         code, out = self.call("verdict", str(run_dir), "--tool", "model check m/Violated.tla", "--dropped", "probe")
         self.assertEqual(code, 0, out)
         self.assertIn("1 findings now read `dropped: probe`", out)
@@ -1338,50 +1344,6 @@ class RunDirTest(RepoCase):
         self.assertEqual(len(kept), 1, kept)
         self.assertIn("advisory: later", kept[0].split("\t"))
         self.assertIn("touched", kept[0].split("\t")[-1].split())
-
-    def test_two_rows_of_one_tool_in_one_project_keep_their_own_findings(self):
-        repo = self.repo({"pyproject.toml": "", "a.py": "x = 1\n"})
-        holder = tempfile.TemporaryDirectory()
-        self.addCleanup(holder.cleanup)
-        run_dir = Path(holder.name)
-        real_plan = cli.plan_rows
-
-        def probe(subject):
-            def job(row):
-                row.add("a.py", 1, "lint", f"R-{subject[0]}", "error", f"finding of {subject}")
-
-            return Row(".", "python", "lint", "probe", subject=subject, job=job)
-
-        def plan_rows(run):
-            return [*real_plan(run), probe("a.tla"), probe("b.tla")]
-
-        def run_rows(run, rows, jobs):
-            for row in rows:
-                if row.tool == "probe":
-                    execute(run, row)
-
-        def findings(name):
-            return (run_dir / "findings" / "root" / name).read_text()
-
-        with mock.patch.object(cli, "plan_rows", plan_rows), mock.patch.object(cli, "run_rows", run_rows):
-            code, _ = self.call("scan", str(repo.path), "--run-dir", str(run_dir))
-            self.assertEqual(code, 0)
-            self.assertEqual(sorted(p.name for p in (run_dir / "findings" / "root").glob("probe-*")), ["probe-a.tla.tsv", "probe-b.tla.tsv"])
-            self.assertIn("finding of a.tla", findings("probe-a.tla.tsv"))
-            self.assertNotIn("finding of b.tla", findings("probe-a.tla.tsv"))
-            self.assertIn("finding of b.tla", findings("probe-b.tla.tsv"))
-            self.assertNotIn("finding of a.tla", findings("probe-b.tla.tsv"))
-            tools = (run_dir / "tools.md").read_text()
-            self.assertIn("| probe a.tla |", tools)
-            self.assertIn("| probe b.tla |", tools)
-
-            code, out = self.call("rerun", str(run_dir), "--tool", "probe")
-        self.assertEqual(code, 0, out)
-        self.assertIn("probe a.tla (.)", out)
-        self.assertIn("probe b.tla (.)", out)
-        rows = json.loads((run_dir / "results.json").read_text())["rows"]
-        self.assertEqual(sorted(r["subject"] for r in rows if r["tool"] == "probe"), ["a.tla", "b.tla"])
-        self.assertIn("finding of b.tla", findings("probe-b.tla.tsv"))
 
     def test_a_base_tree_whose_projects_collide_is_refused(self):
         repo = self.repo({"a/b/pyproject.toml": "", "a/b/x.py": "x = 1\n", "a-b/pyproject.toml": "", "a-b/y.py": "x = 1\n"})
