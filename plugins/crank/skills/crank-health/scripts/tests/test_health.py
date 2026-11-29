@@ -722,6 +722,16 @@ class ModelCheckTest(RepoCase):
         self.assertIn("model check m/Pass.tla (.): ok, 0 graded, 0 advisory or dropped\n", out)
         self.assertNotIn("model-check/none", offer.read_text())
 
+        repo.write(self.model("Violated"))
+        repo.commit("add a violated model")
+        with self.only_model_rows():
+            code, out = self.call("rerun", str(run_dir), "--tool", "model check m/Violated.tla")
+        self.assertEqual(code, 0, out)
+        self.assertEqual([line for line in out.splitlines() if line.startswith("model check")], ["model check m/Violated.tla (.): ok, 0 graded, 1 advisory or dropped"])
+        code, out = self.call("verdict", str(run_dir), "--tool", "model check m/Violated.tla", "--dropped", "probe")
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 findings now read `dropped: probe`", out)
+
 
 class RunnerTest(RepoCase):
     def run_one(self, job) -> Row:

@@ -435,10 +435,15 @@ def print_rerun(fresh: list[Row], kept: list[tuple[Row, Row]]) -> None:
         print(f"{row.label} ({row.project}): {row.state}, {graded} graded, {len(row.findings) - graded} advisory or dropped")
 
 
+def tool_named(row: Row, names: set[str]) -> bool:
+    """`--tool` takes a row's tool or its label, as tools.md shows it, with `-` read as a space."""
+    wanted = {n.replace("-", " ") for n in names}
+    return row.tool.replace("-", " ") in wanted or row.label.replace("-", " ") in wanted
+
+
 def rerun_wanted(row: Row, opts) -> bool:
-    wanted_tools = {t.replace("-", " ") for t in opts.tool}
     wanted_projects = {inv.project_dir(p) for p in opts.project}
-    return (not wanted_tools or row.tool.replace("-", " ") in wanted_tools) and (not wanted_projects or row.project in wanted_projects)
+    return (not opts.tool or tool_named(row, set(opts.tool))) and (not wanted_projects or row.project in wanted_projects)
 
 
 def verdicts_of(rows: list[Row]) -> dict[tuple, tuple[str, str, bool]]:
@@ -467,7 +472,7 @@ def rule_matches(rule: str, pattern: str) -> bool:
 
 
 def verdict_row_matches(row: Row, opts) -> bool:
-    if opts.tool and row.tool.replace("-", " ") != opts.tool.replace("-", " "):
+    if opts.tool and not tool_named(row, {opts.tool}):
         return False
     return not opts.project or row.project == inv.project_dir(opts.project)
 
