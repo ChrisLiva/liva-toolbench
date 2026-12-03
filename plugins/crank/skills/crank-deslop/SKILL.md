@@ -75,7 +75,7 @@ If every finder returns clean, say so and stop.
 
 ### 4. Offer
 
-Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, with `<slug>` a short name for the scope, and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. Ask no question. (per project decision: the offer writes the plan and prints the command instead of asking whether to apply all or a subset, because the human typed the plan command seconds after rejecting the apply question in two sessions, 4 of 5 plans went to `/crank-lite plan`, and in a third the agent tried the Skill tool, was refused by `disable-model-invocation`, and left the plan in a scratchpad that the next session re-verified row by row with three explorers, 2026-12-02.)
+Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. A structure move large enough to be its own project is a row that names `/crank plan` as its hand-off instead. Ask no question. (per project decision: the offer writes the plan and prints the command instead of asking whether to apply all or a subset, because the human typed the plan command seconds after rejecting the apply question in two sessions, 4 of 5 plans went to `/crank-lite plan`, and in a third the agent tried to start the plan skill itself, was refused because that skill runs only when the user invokes it, and left the plan in a scratchpad that the next session re-verified row by row with three explorers, 2026-12-02.)
 
 **Done when:** the plan file is written and the command is printed.
 

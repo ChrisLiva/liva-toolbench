@@ -9,7 +9,7 @@ Read the rubric, the spec in full, the plan's Coverage table and Global Constrai
 3. An entry whose claim holds stays a row even when the plan or a recorded user decision prescribed what it flags, such as a weak test the plan asked for. Give that row a `Plan decision:` quote of the text that prescribed it.
 4. Fold entries that name the same defect into one row that lists every source. Two entries name the same defect when fixing either one fixes the other. Fold entries that name the same class into one row carrying the union of their sites; two entries name the same class when one class search finds both mistakes.
 5. A lens's note about another lens's axes is a lead, not a row, until you ground it in the code yourself.
-6. A `pre-existing:` Note is not a row. Check at its source that the diff neither added nor changed its lines: when the diff did, it is a fix-list entry to validate like any other; when a class row lists its line as a site, fold it into that row; otherwise return it once as a Note.
+6. A `pre-existing:` Note is not a row. Check at its source that the diff the final rubric's **Pre-existing defects** paragraph measures neither added nor changed its lines: when the diff did, it is a fix-list entry to validate like any other; when a class row lists its line as a site, fold it into that row; otherwise return it once as a Note.
 7. Add no finding of your own.
 
 Work your lookups in **rounds**. A round's **frontier** is every lookup whose answer you do not need before issuing the next one; send the whole frontier as one batch in a single turn, read every return, then compose the next round from what came back.

@@ -10,7 +10,7 @@ In interactive mode the page's readback keeps its approve or changes verdict, an
 
 Send the whole artifact as one message, compressed, in this order:
 
-- **Lead with what is open and what the review changed.** List each finding the review left as a decision, such as one marked `decision` in its findings file, with your recommendation as landed and the text it replaced or the option it beat. Then state the review's counts as landed, left as decisions, and refuted, where a review ran. With nothing open and no review, say so in one line.
+- **Lead with what is open and what the review changed.** List each finding the review left as a decision, such as one marked `decision` in its findings file, with your recommendation as landed and the text it replaced or the option it beat. Then state the review's counts as landed, left as decisions, and refuted, where a review ran. A glossary or ADR question riding the readback is listed here as a question with its text, and only the user's yes writes it: the next-step command accepts the recommendations, never a glossary or ADR write. With nothing open and no review, say so in one line.
 - **Then what the artifact commits to and what it cuts**, as a short lead above the items.
 - **Walk every section in the artifact's order** as its items, one line each: the decisions, criteria, cuts, tasks, and rows themselves. A section copied unchanged from the previous phase's artifact, and the Grounding section, each get one line: its name and item count.
 - **Show each judgment call beside the option it beat**, and tag each item the review added or rewrote `(review)`.

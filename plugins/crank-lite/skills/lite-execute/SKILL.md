@@ -22,7 +22,7 @@ You orchestrate one plan's execution. Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md),
 7. End the run on the first case that matches:
    - boxes still unchecked: finish as a short run;
    - `.crank/<slug>/retro.md` already exists: report the plan done and stop;
-   - every box checked: run Review, Close the loop, and Retro. (per project decision: the run prunes no tests, which the dedicated prune skill does on request, because on fix plans the prune took 3 to 10 minutes of the heavy model, $11.70 of one $59.92 run, changed 0 to 38 lines, and no reviewed session traced a production bug to it, 2026-12-02.)
+   - every box checked: run Review, Close the loop, and Retro. (per project decision: the run prunes no tests, which the crank plugin's `/crank-test-prune` does on request, because on fix plans the prune took 3 to 10 minutes of the heavy model, $11.70 of one $59.92 run, changed 0 to 38 lines, and no reviewed session traced a production bug to it, 2026-12-02.)
 
 ## Resolve the plan
 

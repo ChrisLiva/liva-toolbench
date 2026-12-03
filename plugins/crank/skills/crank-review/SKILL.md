@@ -102,7 +102,7 @@ Render the review in this shape. A finding a senior engineer would hold the merg
 - `<file:line>` — <why the validator killed it, or "already covered in PR thread">
 ```
 
-Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists.
+Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists. (per project decision: the hand-off names `/crank-lite plan`, because the user typed `/crank-lite plan` after 7 of 7 reviews, never the `/crank plan` the skill named, 2026-12-02.)
 
 **Done when:** the report is rendered in this shape and the handoff is offered.
 

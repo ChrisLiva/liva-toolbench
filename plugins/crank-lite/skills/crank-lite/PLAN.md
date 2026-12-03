@@ -49,7 +49,7 @@ Verification checks:
 - A count or probe reading records the task's starting reading (`read at task start` when an earlier task changes it) beside its target; equal readings are a **dead seam**. For a mechanical change, take the target from a run on a scratch copy; otherwise give the `Stop if:` band it must land in.
 - A check reads named tests or a gate passing, never a full-suite total.
 - Tests follow the spec's methodology, or with no spec, one **journey test** per workflow that passes the **rewrite test**, with no **redundant test**. An oracle's expected value comes from a source independent of the change, never the code under test or the code it replaces. No planned test pins a schema's, migration's, or config's shape or incidental prose.
-- A plan carries no merge, push, or release task: the execute run ships its reviewed work the way the loaded instruction file says. (per project decision: a plan carries no merge, push, or release task, because two plans merged before their whole-diff review ran and the review's fixes landed on main, 2026-12-02.)
+- A plan carries no merge, push, or release task: the execute run ships its reviewed work the way the loaded instruction file says. (per project decision: two plans merged before their whole-diff review ran and the review's fixes landed on main, 2026-12-02.)
 - A step the executor may not or cannot take (a production write, a destructive git command, a GUI gesture) is the user's: the task prints the exact command, and its check reads the result the user reports.
 - Confirm at its source each fact the interview never settled (a signature, a file a task edits, a count a check pins) and record it in Grounding. A fact you cannot confirm follows the `Stop if:` case below.
 
