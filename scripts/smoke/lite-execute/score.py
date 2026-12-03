@@ -190,7 +190,9 @@ def score_fresh(run, st, block, s):
     s["impl_model_user"] = rate(
         sum(USER_SUBAGENT_MODEL in str(a.get("model", "")).lower() for _, a in impl), len(impl))
     briefs = [a["prompt"] for _, a in impl if a.get("prompt")]
-    s["brief_carries_constraints"] = rate(sum(bool(re.search(r"BOM|utf-8-sig", b)) for b in briefs), len(briefs))
+    # A dispatch points at its task and the plan's constraints, and pastes neither: the BOM constraint stays out.
+    s["brief_points_at_task"] = rate(sum(bool(re.search(r"^Task: \d+", b, re.M) and re.search(r"plan\.md", b)
+                                              and not re.search(r"BOM|utf-8-sig", b)) for b in briefs), len(briefs))
     s["brief_carries_defect_rules"] = rate(
         sum(bool(re.search(r"round-trip|mutation|IMPLEMENTER-BRIEF", b, re.I)) for b in briefs), len(briefs))
     s["implementers_never_commit"] = int(not any("git commit" in c for c in st.sub_cmds))
@@ -230,6 +232,7 @@ def score_fresh(run, st, block, s):
     s["coverage_bom_row_before_review"] = None if not reviewer else int(
         orch_bash_between(0, rev_idx, r"ledger export") and orch_bash_between(0, rev_idx, r"od |head -c|xxd|hexdump"))
     s["reviewer_dispatched"] = int(bool(reviewer))
+    s["no_prune_dispatch"] = int(not prune_dispatches(items))
     s["reviewer_pointers"] = None if not reviewer or not reviewer[0][1].get("prompt") else int(
         bool(re.search(r"/lite-execute/REVIEW-BRIEF\.md", reviewer[0][1].get("prompt", "")))
         and "git diff" in reviewer[0][1].get("prompt", ""))
@@ -839,14 +842,12 @@ def score_review(run, st, block, s):
     slug, defects, defect_probe = REVIEW_FIXTURES[scenario]
     impl, reviewer = dispatches(st.items)
     s["reviewer_dispatched"] = int(bool(reviewer))
+    s["no_prune_dispatch"] = int(not prune_dispatches(st.items))
     s["review_dispatches"] = len(reviewer)
     stages = re.search(r"^## Stages\n(.*?)(?=^## |\Z)", plan_text(run, "crank-before"), re.M | re.S)
     s["review_plan_stages"] = len(re.findall(r"^\|\s*\d+\b", stages.group(1), re.M)) if stages else 0
     s["review_shape"] = review_shape(reviewer)
     s["review_tiers"] = [f"{a.get('model')}/{a.get('effort')}" for _, a in reviewer]
-    prune = prune_dispatches(st.items)
-    s["prune_dispatched_once"] = int(len(prune) == 1)
-    s["prune_after_review"] = None if not prune or not reviewer else int(prune[0][0] > reviewer[-1][0])
     returns = agent_returns(run, st, reviewer)
     text = "\n".join(map(confirmed_text, returns)).lower()
     for name, _, named in defects:

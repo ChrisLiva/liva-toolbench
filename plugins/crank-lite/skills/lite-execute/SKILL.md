@@ -7,6 +7,8 @@ disable-model-invocation: true
 
 # Lite Execute
 
+After a compaction, read this file in full before the next dispatch.
+
 You orchestrate one plan's execution. Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md), which keeps every effort's artifacts in `.crank/<slug>/`, before you resolve or write any artifact.
 
 ## Steps
@@ -20,7 +22,7 @@ You orchestrate one plan's execution. Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md),
 7. End the run on the first case that matches:
    - boxes still unchecked: finish as a short run;
    - `.crank/<slug>/retro.md` already exists: report the plan done and stop;
-   - every box checked: run Review, Test prune, Close the loop, and Retro.
+   - every box checked: run Review, Close the loop, and Retro. (per project decision: the run prunes no tests, which the dedicated prune skill does on request, because on fix plans the prune took 3 to 10 minutes of the heavy model, $11.70 of one $59.92 run, changed 0 to 38 lines, and no reviewed session traced a production bug to it, 2026-12-02.)
 
 ## Resolve the plan
 
@@ -69,7 +71,7 @@ Resolve the tiers once per run:
 
 <subagent-tiers>
 - **standard** fallback (implementers): Claude Code `model: sonnet` · Codex Luna at high effort · Cursor Composer
-- **heavy** fallback (adversarial review and the test prune): Claude Code `model: opus` · Codex Sol at high effort · Cursor Sol at high effort
+- **heavy** fallback (adversarial review): Claude Code `model: opus` · Codex Sol at high effort · Cursor Sol at high effort
 </subagent-tiers>
 
 ## Shape
@@ -117,13 +119,13 @@ Every invocation, resumed runs included, write these lines with every line fille
 
 Pre-flight: branch <current branch>
 Shape: <sequential | parallel | solo>
-Subagents: standard = <model> (implementers) · heavy = <model> (adversarial review, test prune) · resolved from <user CLAUDE.md | project CLAUDE.md/AGENTS.md | harness fallback>
+Subagents: standard = <model> (implementers) · heavy = <model> (adversarial review) · resolved from <user CLAUDE.md | project CLAUDE.md/AGENTS.md | harness fallback>
 Tasks: <N> (<M> remaining, <R> this run)
 Bound: <Task <N>, the plan's last | Task <N>, the user's stop | Task <N>, the stage <S> gate the user named>
 Base: <HEAD before the first task>
 ```
 
-On the `Subagents` line, write the resolved model names, never bare tier labels; `resolved from` names the instruction file you mapped the tiers onto, or `harness fallback`. A solo run's line reads `Subagents: heavy = <model> (adversarial review, test prune) — implementation inline · resolved from <source>`.
+On the `Subagents` line, write the resolved model names, never bare tier labels; `resolved from` names the instruction file you mapped the tiers onto, or `harness fallback`. A solo run's line reads `Subagents: heavy = <model> (adversarial review) — implementation inline · resolved from <source>`.
 
 Completion criterion: the plan's Progress block opens with this run's filled Pre-flight lines, written before any other edit, commit, or dispatch.
 
@@ -141,13 +143,14 @@ Before the first task:
 - **Starts when:** the steps above are done.
 - **Each pass** runs these steps for the next of the run's tasks, in plan order. A sequential run sends the next task's dispatch only after the previous task's check passed and its commit landed. A parallel run sends its dispatches in one message, reading each return as it arrives; once every dispatch has returned, it runs steps 2 to 5 for each task in plan order.
   1. **Implement.** Solo: implement the task inline. Sequential and parallel: dispatch it to one standard-tier subagent per [DISPATCH.md](DISPATCH.md) and wait on it (Dispatch and wait).
-  2. **Check.** Run the task's check yourself and read its output, except a gate or full-suite command the check names: read that command's result on the implementer's `Check:` line, and run it yourself only when the line does not show it passing. When the check is nothing but such a command, run the test file covering the touched behavior. A solo run runs the whole check. (per project decision: the orchestrator does not repeat a gate its implementer ran green, because across 22 real runs 82 such repeats outside a stage gate took 137 of 1,918 active minutes and none of the 20 the audit read turned a reported green red; step 5 and Review step 1 still run the gate, 2026-11-20.) A failing check goes back to the implementer with its output, or in a solo run, to your own fix, at most twice. A check that still fails, or a return that reports a reroute or an observed `Stop if:`, goes to Detours and stops below.
+  2. **Check.** Read the whole return first. A line that names a departure from the task text, such as a detour, a variant difference, a failure left in another file, or a `Silenced:` entry, is settled under Detours and stops now: accept it, or send the task back with your ruling on its `Settled:` line. Then run the task's check yourself and read its output, except a gate or full-suite command the check names: read that command's result on the implementer's `Check:` line, and run it yourself only when the line does not show it passing. When the check is nothing but such a command, run the test file covering the touched behavior. A solo run runs the whole check. (per project decision: the orchestrator does not repeat a gate its implementer ran green, because across 22 real runs 82 such repeats outside a stage gate took 137 of 1,918 active minutes and none of the 20 the audit read turned a reported green red; step 5 and Review step 1 still run the gate, 2026-11-20.) A failing check goes back to the implementer with its output, or in a solo run, to your own fix, at most twice. A check that still fails, or a return that reports a reroute or an observed `Stop if:`, goes to Detours and stops below.
   3. **Commit.** Run `git status`. Stage only the files this task changed, by path, and commit only those paths (`git commit -- <paths>`). A file this task changed that was on the pre-run list holds user edits: ask the user before committing it.
   4. **Record.** Flip the task's box and put the commit SHA right after the subject, ahead of any `— open:` or `— note:`. When the task took a detour, add its corrected fact to the plan's grounding in the same step, or rewrite in place the entry it contradicts, so a resumed run stops re-hitting the same stale detail.
   5. **Stage gate.** When this task closes a stage in the plan's Stages table, run every gate command the plan names. A red gate is fixed before the next task, unless the same command also fails at `Base` (Review step 1); that failure is a retro note.
-- The loop hands the turn back to the user in two cases:
+- The loop hands the turn back to the user in three cases:
   1. Step 3's question about a pre-run file. With the user's answer, the loop carries on from step 3.
-  2. A **decision** from Detours and stops, which ends the run.
+  2. A step the plan writes for the user, such as a login, a credential, or a command only they may run. Ask once for every such step in the run's tasks through the Bound, and carry on with the answers.
+  3. A **decision** from Detours and stops, which ends the run.
 
   Everything else leads straight to the next step in the same turn: a subagent's return, a check's output, a commit, a stage gate, a detour. A progress report between tasks is not a stopping point.
 - **Ends when:** every task through the Bound is checked, or a decision the user must make ended the run. Then take Steps step 7.
@@ -157,7 +160,8 @@ Before the first task:
 The plan's destination is frozen; the road is not. Settle every surprise that leaves what ships unchanged, and classify each surprise by what it does to what ships:
 
 - **Detour**: a bug, a stale detail (renamed symbol, moved file), or a failed assumption blocks the task, and the smallest fix still ships exactly what the plan promises. Fix it and note it for the retro's deviations; Task loop step 4 banks its corrected fact.
-- **Retro note**: a pre-existing bug off the plan's path. Record it for the retro and leave it unfixed.
+- **Flaky test**: a test this run's commits added that passes and fails on the same tree. It is a detour, fixed before the next dispatch.
+- **Retro note**: a pre-existing bug off the plan's path. Record it for the retro and leave it unfixed, at Close the loop too.
 - **Reroute**: a fix that would change what ships. It is a decision.
 - **Stop**: a `Stop if:` condition the plan wrote on the task, observed. Settle it before you stop anything:
   1. Read the code the condition names and look for a route that code already offers, such as an existing parameter, helper, or pattern used the way its other callers use it, that ships exactly what the task promises and edits no code outside the task's own additions.
@@ -172,7 +176,7 @@ The plan's destination is frozen; the road is not. Settle every surprise that le
 
 ## Short run
 
-A **short run** skips Review, Test prune, Close the loop, and Retro, since the review reads the whole diff against the whole plan. Leave the plan able to brief whoever picks it up instead:
+A **short run** skips Review, Close the loop, and Retro, since the review reads the whole diff against the whole plan. Leave the plan able to brief whoever picks it up instead:
 
 1. Read each unchecked task's text against this run's diff. On its line, append `— open: <a question this run raised about it>` or `— note: <an interface, path, or contract its task text no longer matches>`, as many as apply. A task this run did not affect gets `— note: unaffected`, unless its line already carries one.
 2. On each task that landed this run, append `— note: <one line>` per observation the retro would otherwise have carried.
@@ -199,7 +203,7 @@ Completion criterion: every unchecked task was read against this run's diff and 
 Once every box is checked:
 
 1. Run the full suite once. Fix what this run broke and commit each fix, staged as in Task loop step 3. A failure counts as pre-existing only when the same test fails the same way at `Base`: check it in a temporary `git worktree` at `Base` with the repo's dependencies installed, then remove the worktree. A pre-existing failure is a retro note.
-2. Walk the plan's **Coverage** table, when it carries one, row by row. Re-run a row's verify step unless it ran green this session after the last commit that touched a file it exercises. A row marked human-only goes to Close the loop as an action only a human can perform.
+2. Walk the plan's **Coverage** table, when it carries one, row by row: apply the row's `fails when` edit by hand, run its verify step and watch it go red, reverse the edit by hand, and run the step green. A step that stays green under its own failure is a finding, fixed as step 4 fixes one. A row marked human-only goes to Close the loop as an action only a human can perform.
 3. Dispatch the review: one heavy-tier reviewer, whatever the plan's stage count, carrying only this filled message. (per project decision: one heavy reviewer reads every plan's whole diff, with security and deletion as two of its check groups, in place of four standard lens reviewers and a merger for a plan of two or more stages, because a two-stage fix plan paid for five subagents that confirmed nothing and a `crank-review` run straight after the four lenses still confirmed a dozen findings, mostly deletion; if one reviewer catches fewer of `review-large`'s planted defects than the lenses did, the fan-out returns, decided by diff size, with Deletion as a fifth lens, 2026-12-02.)
 
    ```
@@ -212,7 +216,7 @@ Once every box is checked:
    ```
 
    No dispatch carries a rule file's path or text: the reviewer reads the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` themselves, as the review brief tells them to. (per project decision: reviewers read `REVIEW.md` as it stood at `Base`, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff, 2026-11-19.)
-4. Fix every `CONFIRMED` finding the reviewer returns and re-run the check that covers it, or record it in the retro's deviations with the reason it stands. A finding whose fix would reverse a recorded user decision goes to Close the loop as a decision. Commit the fixes as in step 1. A finding that names a class is fixed at every site it lists (per project decision: a class fix reaches every site in the repo, because a sibling left behind is the next review's finding, 2026-11-19):
+4. Fix every `CONFIRMED` finding the reviewer returns, one at a time, so two fixers never share the worktree, and re-run the check that covers it, or record it in the retro's deviations with the reason it stands. A finding whose fix would reverse a recorded user decision goes to Close the loop as a decision. Commit the fixes as in step 1. A finding that names a class is fixed at every site it lists (per project decision: a class fix reaches every site in the repo, because a sibling left behind is the next review's finding, 2026-11-19):
    - A fix that changes behavior gets a failing test first at each seam the sites sit behind; sites behind one seam share one test.
    - Re-run the class search before you commit, and read its output for an instance left.
    - A fix to a site on lines `git diff <Base>..HEAD` neither added nor changed lands in a commit apart from the fixes to sites on lines it did. A site on an untouched line of a changed file counts as outside.
@@ -222,36 +226,17 @@ Once every box is checked:
 
 Completion criterion: every `CONFIRMED` finding is fixed and re-verified by the same check, recorded in the retro's deviations with the reason it stands, or carried to Close the loop as a decision, every class search ran after its fix, and every `PRE-EXISTING` finding is recorded for the retro, unfixed.
 
-## Test prune
-
-Once Review's last fix is committed, list the test files in `git diff --name-only <Base>..HEAD`, leaving out any file `git status --porcelain` shows with uncommitted changes: a restore below would lose them. A list that comes out empty skips this section. Otherwise:
-
-1. Dispatch one heavy-tier subagent to run [TEST-PRUNE.md](TEST-PRUNE.md), with this message, and wait on it (Dispatch and wait):
-
-   ```
-   Read <absolute path to this skill's TEST-PRUNE.md> and follow it.
-   Scope: the tests `git diff <the Progress block's Base SHA>..HEAD` added or changed, in <the listed test files>. A test the diff left alone gets no verdict, and still counts when you judge redundancy suite-wide.
-   Plan: <plan path>. A DELETE or MERGE verdict on a test a Coverage row's verify step runs names, in its reason, the test that proves the row afterwards.
-   Report: <absolute path to .crank/<slug>/test-prune.md>, where the verdict table goes.
-   Return: the counts per verdict, the net line delta, and each production bug the pass surfaced. Leave your edits uncommitted.
-   ```
-2. Run the full suite, and re-run each Coverage row whose verify step runs a file the prune touched. Rewrite a verify step that names a deleted or merged test to name the test its verdict row gives.
-3. Take the case that matches:
-   - **Green:** commit the prune as its own commit, staged as in Task loop step 3.
-   - **Red:** send the output back to the same subagent, once. When the suite is still red after that, restore the pruned test files from HEAD by path and keep the red output for the retro.
-4. A production bug the prune surfaced goes to Close the loop as a loose end.
-
-Completion criterion: the list was empty; or `.crank/<slug>/test-prune.md` holds the verdict table and the prune is committed, with the suite and every touched Coverage row green after it; or the pruned files are restored from HEAD, with the red output kept for the retro.
-
 ## Close the loop
 
 Before the retro:
 
-1. Settle every loose end with a command, read, or test this session: what earlier short runs left on the Progress lines, reviewer findings, plan risks, and your own "worth noting" observations. A loose end survives only as a decision the user must make or an action only a human can perform, written with your recommendation.
+1. Settle every loose end with a command, read, or test this session: what earlier short runs left on the Progress lines, reviewer findings, plan risks, and your own "worth noting" observations. A loose end survives only as a decision the user must make or an action only a human can perform, written with your recommendation. A pre-existing bug off the plan's path is not a loose end: it stays a retro note, unfixed.
 2. A fact that cost this run a detour and would cost the next run the same, such as a fixture that breaks tests in a way the code does not show, a known flaky test, or a flag a toolchain command needs, outlives the effort. Append one line carrying its evidence to the repo's `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, or an ADR, whichever the repo already has, and commit it. With no such file, it survives as a decision naming the line and its target.
 3. A class the review confirmed at two or more sites outlives the effort the same way. Append one line stating the rule that prevents it to the repo's `AGENTS.md` or `CLAUDE.md`, whichever the repo has, counting a symlink from one to the other once, and commit it. With neither file, it survives as a decision naming the line and its target. (per project decision: the line goes to the instruction file, never `REVIEW.md`, so it serves the next implementer and the next reviewer, 2026-11-19.)
+4. Before you commit a line steps 2 and 3 promote, read each symbol, path, count, and command it names against HEAD, so the line is true when it lands.
 
 ## Retro
 
-1. Record the retro to `.crank/<slug>/retro.md`. Include, when each earns its place: what changed, verification run, review outcome, each pre-existing defect the review listed, the test prune's counts per verdict and commit, deviations from the plan, where any promoted fact landed, and any surviving decisions.
-2. Tell the user the commit SHAs this run landed and the retro path; when nothing survived the loop-close, say the work is complete. Then stop.
+1. Record the retro to `.crank/<slug>/retro.md`. Include, when each earns its place: what changed, verification run, review outcome, each pre-existing defect the review listed, deviations from the plan, where any promoted fact landed, and any surviving decisions.
+2. Ship the way the git rules in the instruction files loaded this session say: commit, merge, push, open a pull request, or release only as they direct, and leave each step they reserve for the user's ask.
+3. Tell the user the commit SHAs this run landed, what step 2 shipped, and the retro path; when nothing survived the loop-close, say the work is complete. When the loaded instruction files state no git rules, end with one `Next:` line naming the command that ships the work, such as `git merge <branch>` from the default branch. Then stop.

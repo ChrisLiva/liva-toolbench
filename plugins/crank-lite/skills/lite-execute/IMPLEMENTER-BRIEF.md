@@ -1,11 +1,12 @@
 # Implementer brief
 
-You implement the one plan task your message names. Hold your work to the plan's Global Constraints as well as the task text. A `Settled:` line other than `none` is the orchestrator's ruling on an earlier pass at this task that stopped, failed its check, or stalled: follow it.
+You implement the one plan task your message names. Hold your work to the plan's Global Constraints as well as the task text. A `Settled:` line other than `none` is the orchestrator's ruling on an earlier pass at this task that stopped, failed its check, stalled, or named a departure: follow it.
 
 Before you start:
 
-1. Read the `## Verification language` and `## Code language` sections of the `VOCABULARY.md` your message names, plus the **seam** entry above them.
-2. Confirm each grounding line at its evidence before you build on it.
+1. Read your task's section in the plan, its `Stop if:` line included, and the plan's Global Constraints section when your message names one.
+2. Read the `## Verification language` and `## Code language` sections of the `VOCABULARY.md` your message names, plus the **seam** entry above them.
+3. Confirm each grounding line that covers your files at its evidence before you build on it.
 
 ## While implementing
 
@@ -15,12 +16,15 @@ Before you start:
   3. Let the rest of the mock guide details the task leaves open, and replace its fixture values and static host chrome with the real data and the host's own chrome.
   4. Build with the project's own components, and import or copy no prototype file into the source tree.
   5. Where the task text and the variant disagree, follow the task text and name the difference in your return.
+- Leave nothing a `## Code language` term names: give each fact **one home**, and add no **speculative generality**, **plan residue**, **restating comment**, **falsified prose**, or **silenced check**. A silenced check you cannot avoid goes on your `Silenced:` line.
 - Any encode/decode or save/restore pair gets a round-trip assertion on a hostile real value (sub-millisecond timestamps, unicode, boundary sizes).
-- Handling one member of an error family means checking its siblings (EPERM beside EACCES) or noting the single-case choice.
+- Handling one member of an error family means checking its siblings (EPERM beside EACCES), and a guard, cap, cache, or lookup you add on one of two paths that do the same job goes on its twin too; otherwise note the single-case choice.
 - Every parser or loop over external input gets its empty case exercised once.
-- A test that passed on its first run gets one deliberate mutation: hand-edit the code under test, watch the test fail, reverse that edit by hand, and run the test green again. `git checkout` and `git stash` would also discard your other uncommitted work.
+- A test that passed on its first run gets one deliberate mutation: hand-edit the code under test, watch the test fail, reverse that edit by hand, and run the test green again.
 - Edits to user-owned files (configs, gitignores) assert untouched lines survive byte-identical.
 - A new test earns its place only if it is not a **redundant test** and it survives the **rewrite test**; otherwise extend the **journey test** at that seam with a failing assertion.
+- Never run `git stash`, `git checkout -- <path>`, or `git reset`: each also discards uncommitted work that is not yours. A baseline comes from a throwaway `git worktree`.
+- To read a command's exit status, redirect its output to a file in the OS temp dir and print the status in the same command, as in `<command> > <file> 2>&1; echo "exit=$?"`, then read the file. Never re-run a command only to learn its status.
 
 ## Detours and stops
 
@@ -40,7 +44,8 @@ Before you start:
   Check: <each command it ran, with its output and exit status>
   Detours: <each detour with its corrected fact and evidence, or none>
   Off-path bugs: <each, or none>
-  Unfixed elsewhere: <each failure in a file your message does not name, and each single-case error-family choice, or none>
+  Unfixed elsewhere: <each failure in a file your message does not name, and each single-case error-family or single-path choice, or none>
+  Silenced: <each ignore tag, cast, config relaxation, or "known gap" entry you added, with why its cause stays, or none>
   Reroute: <what you found and your recommendation, or none>
   Stop: <what you observed and any route the code offers around it, or none>
   Variant differences: <each, or none>
