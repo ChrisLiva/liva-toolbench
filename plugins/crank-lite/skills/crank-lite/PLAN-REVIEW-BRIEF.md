@@ -29,10 +29,10 @@ Flag every instance of:
 - **implementation-detail or redundant test** — a planned test that reads its oracle through a back channel, re-pins what the journey test at that seam proves, takes its expected value from the code under test or the code it replaces, or pins a schema's, migration's, or config's shape or incidental prose.
 - **dropped safeguard** — a trust-boundary validation, data-loss or error path, security check, or accessibility affordance the spec relies on and the plan drops.
 
-Take the spec's decisions as settled.
+Take the spec's decisions, and each user decision the plan records, as settled.
 
 Return each finding with:
 
 1. its verdict, `CONFIRMED` or `REFUTED`, defaulting to `REFUTED` when the evidence is thin;
 2. its evidence: the path, enclosing symbol, and line or command output that proves it;
-3. for a `CONFIRMED` finding, its exact edit: the task or section, the plan text copied verbatim as `old`, and its replacement as `new`.
+3. for a `CONFIRMED` finding, its exact edit: the task or section, the plan text copied verbatim as `old`, and its replacement as `new`. Confirm each command, path, and **anchor** your `new` text introduces, by running or reading it at its source, before you return it: the coordinator lands `new` verbatim.

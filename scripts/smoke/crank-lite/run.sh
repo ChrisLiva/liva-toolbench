@@ -5,8 +5,8 @@
 # Scenarios: brainstorm-ui, brainstorm-backend, spec-ui, spec-ui-verdict, spec-backend,
 # spec-backend-pilot, plan, plan-large.
 # spec-backend-pilot runs spec with --pilot and has a scripted client answer the page.
-# The scripted user agrees with each round, says "done" once the phase's artifact exists,
-# and the run ends one turn later, so a phase that loads the next one on its own shows there.
+# The scripted user agrees with each round, and the run ends with the turn that writes the phase's
+# artifact, since its readback waits for no reply; a phase that loads the next one on its own shows there.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 PD=$(cd "$1" && pwd); scenario=$2; model=$3; seeds=$(cd "$4" && pwd)
@@ -53,16 +53,15 @@ sid=$(uuidgen | tr 'A-Z' 'a-z')
 plugins=(--plugin-dir "$PD")
 if [ "$scenario" = spec-backend-pilot ]; then plugins+=(--plugin-dir "$SMOKE_PILOT_DIR"); fi
 start=$(date +%s)
-cap=${SMOKE_CAP:-12}; written=0
+cap=${SMOKE_CAP:-12}
 for n in $(seq 1 "$cap"); do
-  if [ "$n" = 1 ]; then msg=$ASK; elif [ "$written" = 1 ]; then msg=done; else msg=$REPLY; fi
+  if [ "$n" = 1 ]; then msg=$ASK; else msg=$REPLY; fi
   echo "$msg" > "$run/turns/$n.sent"
   if [ "$n" = 1 ]; then first=(--session-id "$sid"); else first=(--resume "$sid"); fi
   python3 "$here/../sandboxed_claude.py" "$run" "$PD" -p "${first[@]}" --model "$model" --output-format stream-json --verbose \
     --dangerously-skip-permissions --strict-mcp-config "${plugins[@]}" \
     "$msg" < /dev/null > "$run/turns/$n.jsonl" 2> "$run/turns/$n.err"
-  if [ "$written" = 1 ]; then break; fi
-  if ls .crank/*/"$artifact" > /dev/null 2>&1; then written=1; fi
+  if ls .crank/*/"$artifact" > /dev/null 2>&1; then break; fi
 done
 if [ "$scenario" = spec-backend-pilot ]; then
   kill "$client" 2> /dev/null; wait "$client" 2> /dev/null

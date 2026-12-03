@@ -4,7 +4,7 @@ Interview the user at a high level about every aspect of their idea — every se
 
 ## Interview
 
-1. **Settle the destination first**: one or two lines on the problem and what "done" looks like, confirmed by the user. Every later question, approach, and cut orients to it.
+1. **Settle the destination first**, alone, per [INTERVIEW.md](INTERVIEW.md) → Destination first.
 2. **Survey before you drill**: share a short agenda of the consequential decisions you can already name:
    - for greenfield, user experience, design, and workflows;
    - for an existing project, how the idea fits the current code and how much that code has to change to take it.

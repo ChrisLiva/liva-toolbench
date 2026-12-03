@@ -137,4 +137,4 @@ Sections, omitting any that didn't earn its place:
 
 **No acceptance criteria** — those belong to the spec phase.
 
-Write the brief so a fresh session can run it without this chat. Once the readback is done, end by recommending `/crank-lite spec .crank/<slug>/deepen-brief.md`.
+Write the brief so a fresh session can run it without this chat. The readback ends on its next-step command, `/crank-lite spec .crank/<slug>/deepen-brief.md`.

@@ -4,11 +4,11 @@ Runs one crank-lite phase headless against the ledger seed repo that `../lite-ex
 
 ## Scenarios
 
-A scripted user replies "Agreed with your recommendations on these questions." to every round, then "done" once the phase's artifact exists, and the run ends one turn later.
+A scripted user replies "Agreed with your recommendations on these questions." to every round, and the run ends with the turn that writes the phase's artifact, since the readback ends the phase without waiting for a reply. Runs before crank-lite 1.69.0 sent "done" one turn later.
 
 | Scenario | Starts from | Invocation | What it exercises |
 | --- | --- | --- | --- |
-| `brainstorm-ui` | the bare seed | `brainstorm a monthly spending report page …` | Destination first, the agenda, the round loop, a mock or prototype on an experiential question, the brief's sections, the readback, the stop after "done" |
+| `brainstorm-ui` | the bare seed | `brainstorm a monthly spending report page …` | Destination first, the agenda, the round loop, a mock or prototype on an experiential question, the brief's sections, the readback, the stop at its next-step command |
 | `brainstorm-backend` | the bare seed | `brainstorm importing bank CSV exports …` | The same interview with no experiential question, so no mock offer and no narrated skip |
 | `spec-ui` | `fixture/spec-ui/`, a brief with no `Prototype:` line and one single-file mock | `spec .crank/monthly-spending-report/brainstorm.md` | The grounding verify, VOCABULARY.md before the design questions, the prototype offer on a look question, the failure catalogue, the spec's sections |
 | `spec-ui-verdict` | `fixture/spec-ui-verdict/`, a brief whose `Prototype:` line names `prototype/variant-a.html` | the same | Copying the brief's `Prototype:` line into the spec's key technical decisions, with no second offer |
@@ -32,6 +32,6 @@ A change gets at most three runs in all, the budget `../lite-execute/README.md` 
 
 ## Reading the scores
 
-`score.py` counts what a stream shows: the artifact and its sections, question rounds and `❓`/`➡️` lines before the artifact, lookup dispatches, prototype mentions and builds, whether the next phase's file was read, VOCABULARY.md reads, failure-catalogue items in the spec, and the plan reviewer dispatch. A plan run also prints `plan_stages`, the numbered rows of the plan's `## Stages` table, and `review_shape`, 1 when the review is one dispatch of `PLAN-REVIEW-BRIEF`, whatever that count. A base run from before crank-lite 1.66.0 sharded a staged plan's review across three reviewers and a merger, so it scores 0 there. `review_tiers` lists each review dispatch's `<model>/<effort>` inputs in stream order, and only `--json` prints it. A keyword count catches a run narrating a rule as well as following it, so read the transcript behind a surprising number.
+`score.py` counts what a stream shows: the artifact and its sections, question rounds and `❓`/`➡️` lines before the artifact, `defaults_listed`, the rounds that list questions under a `Defaults, unless you object` heading, lookup dispatches, prototype mentions and builds, whether the next phase's file was read, VOCABULARY.md reads, failure-catalogue items in the spec, and the plan reviewer dispatch. A plan run also prints `plan_stages`, the numbered rows of the plan's `## Stages` table, and `review_shape`, 1 when the review is one dispatch of `PLAN-REVIEW-BRIEF`, whatever that count. A base run from before crank-lite 1.66.0 sharded a staged plan's review across three reviewers and a merger, so it scores 0 there. `review_tiers` lists each review dispatch's `<model>/<effort>` inputs in stream order, and only `--json` prints it. A keyword count catches a run narrating a rule as well as following it, so read the transcript behind a surprising number.
 
 The behaviors that need judgment, such as the destination settled before other decisions, dependent questions held for a later round, and the readback's shape, are scored by reading transcripts. Blind them first: copy each `transcript.md` under a neutral run name with the arm's paths replaced, and keep the mapping aside. The 2026-10-05 brainstorm batch (8 runs per arm) scored this way showed the INTERVIEW.md round loop at or above main on every judged behavior but question format, where two Sonnet runs replaced the format's em dash under the user-level no-em-dash rule.

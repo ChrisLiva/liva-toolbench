@@ -97,6 +97,7 @@ def score(run):
         "question_rounds": sum(1 for i in before if "❓" in texts[i]),
         "questions_asked": len(re.findall("❓", pre_text)),
         "recommend_lines": len(re.findall("➡️", pre_text)),
+        "defaults_listed": sum(1 for i in before if re.search(r"defaults,? unless you object", texts[i], re.I)),
         "lookup_dispatches": sum(len(re.findall(r"\[(Agent|Task)\]", tools[i])) for i in before),
         "prototype_mentions": len(re.findall(r"\b(prototype|mock|variants?)\b", pre_text, re.I)),
         "prototype_built": int(any(after.glob("*/prototype/*"))) if after.exists() else 0,
@@ -144,7 +145,7 @@ def main(args):
                     row += "--json".rjust(14)
                 elif not vals:
                     row += "n/a".rjust(14)
-                elif set(vals) <= {0, 1} and k not in ("turns", "question_rounds", "questions_asked", "pilot_shown", "pilot_page_responses", "recommend_lines", "lookup_dispatches", "prototype_mentions", "artifact_sections", "failure_catalogue", "plan_stages"):
+                elif set(vals) <= {0, 1} and k not in ("turns", "question_rounds", "questions_asked", "defaults_listed", "pilot_shown", "pilot_page_responses", "recommend_lines", "lookup_dispatches", "prototype_mentions", "artifact_sections", "failure_catalogue", "plan_stages"):
                     row += f"{sum(vals)}/{len(vals)}".rjust(14)
                 else:
                     row += f"{sum(vals) / len(vals):.1f}".rjust(14)
