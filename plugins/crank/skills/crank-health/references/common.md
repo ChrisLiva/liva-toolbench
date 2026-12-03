@@ -4,7 +4,7 @@ What the scan runs over the selected directories (the whole repo when unscoped),
 languages they hold, and how to read each tool's rows. The commands themselves, with their
 pinned versions and cwd, are in `<run-dir>/tools.md` → Commands.
 
-gitleaks, opengrep and osv-scanner are release binaries with no npm or PyPI package (the npm names are unrelated or empty placeholders), so the scan uses the one on PATH and the row reads `not available` with the install hint when it is missing: `brew install gitleaks`, `brew install opengrep`, `brew install osv-scanner`. Security tools are a union: one owned by the repo never stands the others down.
+gitleaks, opengrep and osv-scanner are release binaries with no npm or PyPI package (the npm names are unrelated or empty placeholders), so the scan uses the one on PATH and the row reads `not available` with the install hint when it is missing: `brew install gitleaks`, `brew install osv-scanner`, and opengrep's GitHub releases page (https://github.com/opengrep/opengrep/releases). Security tools are a union: one owned by the repo never stands the others down.
 
 ## Reading the rows
 

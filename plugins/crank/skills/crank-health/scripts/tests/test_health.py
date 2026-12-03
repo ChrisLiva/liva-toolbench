@@ -284,7 +284,7 @@ class PlanTest(RepoCase):
         expected = {
             "repo:gitleaks": "gitleaks not on PATH: brew install gitleaks",
             "repo:osv-scanner": "osv-scanner not on PATH: brew install osv-scanner",
-            "repo:opengrep": "opengrep not on PATH: brew install opengrep",
+            "repo:opengrep": "opengrep not on PATH: https://github.com/opengrep/opengrep/releases",
             ".:go vet": "go not on PATH: https://go.dev/dl (1.25+)",
             "p:dotnet format whitespace": "dotnet not on PATH: https://dotnet.microsoft.com/download (SDK 10+)",
             ".:oxlint": "node not on PATH: brew install node",

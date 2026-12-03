@@ -36,7 +36,7 @@ INSTALL_HINTS = {
     "go": "https://go.dev/dl (1.25+)",
     "dotnet": "https://dotnet.microsoft.com/download (SDK 10+)",
     "gitleaks": "brew install gitleaks",
-    "opengrep": "brew install opengrep",
+    "opengrep": "https://github.com/opengrep/opengrep/releases",
     "osv-scanner": "brew install osv-scanner",
     "cmake": "brew install cmake",
     "meson": "brew install meson",

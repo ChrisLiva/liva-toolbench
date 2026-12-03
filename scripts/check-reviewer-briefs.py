@@ -55,7 +55,7 @@ READ_LITERALS = {
 # The sites whose agent edits the artifact under review land its findings through one uniqueness-asserting edit script.
 APPLY_LITERALS = {
     "plugins/crank/skills/crank/PLAN-REVIEW-BRIEF.md": ["plan-review-edits.py", "MISS", "refuted"],
-    "plugins/crank/skills/crank/MERGE-BRIEF.md": ["spec-review-edits.py", "plan-review-edits.py", "MISS", "refuted"],
+    "plugins/crank/skills/crank/MERGE-BRIEF.md": ["spec-review-edits.py", "MISS", "refuted"],
 }
 
 # Flags a site's reviewer must carry, each named in that site's own words.
@@ -141,8 +141,8 @@ PRESENCE_LITERALS = {
         "work superlinear in the size of outside input",
         "No security finding:",
     ],
-    "plugins/crank/skills/crank/PLAN.md": ["long plan", "A requirement is a Behavior line", "](PROTOTYPE.md)", "two or more stages", "](PILOT.md)"],
-    "plugins/crank/skills/crank/SKILL.md": ["](MERGE-BRIEF.md)", "one stage or no Stages table", "](PILOT.md)"],
+    "plugins/crank/skills/crank/PLAN.md": ["long plan", "A requirement is a Behavior line", "](PROTOTYPE.md)", "whatever the plan's stage count", "](PILOT.md)"],
+    "plugins/crank/skills/crank/SKILL.md": ["](MERGE-BRIEF.md)", "whatever the plan's stage count", "](PILOT.md)"],
     "plugins/crank/skills/crank/PLAN-TEMPLATE.md": ["\nPrototype: <"],
     "plugins/crank/skills/crank/SPEC.md": ["Cite what you assert", "](PROTOTYPE.md)", "](PILOT.md)"],
     "plugins/crank-lite/skills/crank-lite/PLAN.md": ["long plan", "](PROTOTYPE.md)", "](PLAN-REVIEW-BRIEF.md)", "one heavy-tier reviewer", "](PILOT.md)"],

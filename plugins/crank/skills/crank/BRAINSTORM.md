@@ -94,7 +94,7 @@ Two jobs to dispatch: **explore the codebase** (does this surface exist, what pa
 **Explore the codebase:**
 
 <brief>
-Explore `<area or claim>` in this codebase. We're brainstorming `<one-sentence idea>`. Read-only: change nothing in the codebase or on the machine.
+Explore `<area or claim>` in this codebase. We're brainstorming `<one-sentence idea>`. Read-only: change nothing in the codebase or on the machine, apart from your own report file in the OS temp dir.
 
 Work your lookups in **rounds**: a round's **frontier** is every read or grep whose answer you do not need before issuing the next one; send the whole frontier as one batch in a single turn, read every return, then compose the next round from what came back.
 

@@ -34,12 +34,12 @@ Wherever they sit in the arguments, `--pilot` and `--no-pilot` are mode words: s
 ## Phase gates
 
 - **Load one phase at a time.** Read a phase file only when routing into it; the reference docs and templates beside it load when that phase file says, never at triage, except the artifact-home read in triage rule 2.
-- **The adversarial review fans out, then merges.** Where a phase's flow has a review, the phase names its reviewers' lenses or shards and their tiers, resolved per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md).
-  - Spawn the three reviewers in one wave, each passed the phase's review brief verbatim with the step's artifact paths, its lens or shard, and its findings path substituted in.
-  - Once all three return, spawn one heavy subagent passed [MERGE-BRIEF.md](MERGE-BRIEF.md) verbatim, with the same paths, the artifact's absolute path as `<artifact-path>`, the phase's review brief's absolute path as `<brief-path>`, the three findings paths as `<findings-paths>`, and the phase's findings file and edit script as `<findings-file>` and `<edits-script>`.
-  - A plan review of a plan with one stage or no Stages table instead spawns one heavy subagent with the plan brief alone, its **Shard.** paragraph dropped. That reviewer lands its own edits.
+- **The spec review fans out, then merges; the plan review is one reviewer.** The spec phase names its reviewers' lenses and their tiers, resolved per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md).
+  - Spawn the three spec reviewers in one wave, each passed the spec review brief verbatim with the step's artifact paths, its lens, and its findings path substituted in.
+  - Once all three return, spawn one heavy subagent passed [MERGE-BRIEF.md](MERGE-BRIEF.md) verbatim, with the same paths, the artifact's absolute path as `<artifact-path>`, the review brief's absolute path as `<brief-path>`, the three findings paths as `<findings-paths>`, and the phase's findings file and edit script as `<findings-file>` and `<edits-script>`.
+  - A plan review, whatever the plan's stage count, spawns one heavy subagent with the plan brief alone. That reviewer lands its own edits.
 
-  Completion criterion: the merger's or the single reviewer's edits are in the artifact file.
+  Completion criterion: the merger's or the plan reviewer's edits are in the artifact file.
 - **Read back after the review.** Each phase writes its artifact, runs its adversarial review where its flow has one, then reads the artifact back per [READBACK.md](READBACK.md), which fixes what the one readback message shows, how feedback lands, and why that message ends the phase without waiting for approval.
 - **Hand off the same way in every phase.** The readback message ends with the hand-off, stated without asking: one line saying the artifact stays at its `.crank/` path, with the path, then the step's **Next:** line, then one prose sentence, not a numbered question, noting the artifact can instead be copied elsewhere, printed inline, or deleted on request. Then stop.
 - **Advancing is the user's call.** Load the next phase file only on an explicit "continue". A phase loaded on "continue" keeps the interactive mode the phase before it ran in.

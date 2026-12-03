@@ -43,7 +43,7 @@ This phase dispatches **standard** subagents for what the codebase can answer. R
 Dispatch each grounding read with this brief, filled in:
 
 <brief>
-Investigate `<files, symbols, or gate commands>` in this codebase. We're planning `<one-sentence change summary>`. Read-only: change nothing in the codebase or on the machine, beyond running the gate commands named below.
+Investigate `<files, symbols, or gate commands>` in this codebase. We're planning `<one-sentence change summary>`. Read-only: change nothing in the codebase or on the machine, beyond running the gate commands named below and writing your own report file in the OS temp dir.
 
 Work your lookups in **rounds**: a round's **frontier** is every read or grep whose answer you do not need before issuing the next one; send the whole frontier as one batch in a single turn, read every return, then compose the next round from what came back.
 
@@ -160,13 +160,7 @@ Route reuse by name: if grounding (or the spec) surfaced an existing utility, th
 
 ### 5. Adversarially review
 
-Read [PLAN-REVIEW-BRIEF.md](PLAN-REVIEW-BRIEF.md) and dispatch it per [SKILL.md](SKILL.md) → Phase gates, substituting the plan's absolute path and the spec's path into it. If the spec exists only in the conversation, drop the spec-path sentence from the brief and paste the spec's behavior list (or acceptance criteria) into it instead.
-
-In a plan with two or more stages, each reviewer gets its findings path `plan-review-findings-<a | b | x>.md` beside the plan:
-- `Shard A` and `Shard B` run at the standard tier, each with its `<task-range>`. Shard A takes Task 1 through the last task of the stage whose cut leaves the two ranges closest in task count, the earlier cut on a tie, and Shard B takes the rest.
-- `Shard X` runs at the heavy tier.
-
-The merger's findings file is `plan-review-findings.md`, and its edit script is `plan-review-edits.py`.
+Read [PLAN-REVIEW-BRIEF.md](PLAN-REVIEW-BRIEF.md) and dispatch it per [SKILL.md](SKILL.md) → Phase gates, substituting the plan's absolute path and the spec's path into it: one heavy reviewer, whatever the plan's stage count, which lands its own edits. If the spec exists only in the conversation, drop the spec-path sentence from the brief and paste the spec's behavior list (or acceptance criteria) into it instead. (per project decision: a staged plan no longer splits into three shards and a merger, because the merger re-typed edits the reviewers had already written, spending 27k to 48k output tokens and 10 to 19 minutes and dropping 3 of 324 findings in one slice, while crank-lite's move to one heavy plan reviewer cut its review from 30 minutes to 11 to 15, 2026-12-02.)
 
 ### 6. Read back the plan
 

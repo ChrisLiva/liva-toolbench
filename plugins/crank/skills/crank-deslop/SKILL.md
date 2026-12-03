@@ -20,7 +20,7 @@ High conviction over coverage: a plan of the moves worth making beats an invento
 ## Hard Rules
 
 - **Three finders, one wave.** Dispatch exactly one finder per altitude, each over the whole scope, all together and exactly once. With the user, narrow any scope one finder cannot read whole.
-- **Read-only until the user accepts the plan.**
+- **Read-only until the user asks for rows to be applied.** The one earlier write is the plan file in step 4.
 - **Behavior unchanged.** Every planned fix preserves behavior except a clear bug fix, whose plan row declares the behavior change.
 - **Not a linter.** The plan carries nothing a compiler, type-checker, formatter, or linter catches, and no matter of taste.
 - **Required behavior stays.** Trust-boundary validation, data-loss and error paths, security checks, and accessibility affordances are required behavior, and each brief's never-cut section governs.
@@ -75,15 +75,15 @@ If every finder returns clean, say so and stop.
 
 ### 4. Offer
 
-Present the plan and ask whether to apply all of it or a subset the user picks. Offer any structure move large enough to be its own project as a `/crank plan` handoff instead of an inline fix.
+Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, with `<slug>` a short name for the scope, and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. Ask no question. (per project decision: the offer writes the plan and prints the command instead of asking whether to apply all or a subset, because the human typed the plan command seconds after rejecting the apply question in two sessions, 4 of 5 plans went to `/crank-lite plan`, and in a third the agent tried the Skill tool, was refused by `disable-model-invocation`, and left the plan in a scratchpad that the next session re-verified row by row with three explorers, 2026-12-02.)
 
-**Done when:** the user's answer is recorded.
+**Done when:** the plan file is written and the command is printed.
 
-### 5. Apply (on approval)
+### 5. Apply (on request)
 
-Apply the accepted rows: smallest diff per row, structure moves one at a time, slop sweeps batched. Then run the project's checks (format, lint, type-check, tests) and repair any breakage the fixes caused.
+Apply the rows the user names, or all of them when they ask for the plan applied inline: smallest diff per row, structure moves one at a time, slop sweeps batched. Then run the project's checks (format, lint, type-check, tests) and repair any breakage the fixes caused.
 
-**Done when:** every accepted row is applied and the project's checks pass.
+**Done when:** every requested row is applied and the project's checks pass.
 
 ## References
 
