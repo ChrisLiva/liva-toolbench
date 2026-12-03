@@ -57,6 +57,16 @@ class ReviewShapeTest(unittest.TestCase):
         self.assertEqual(score.review_shape([reviewer(REVIEW_MESSAGE), reviewer(REVIEW_MESSAGE)]), 0)
 
 
+class PointsAtTaskTest(unittest.TestCase):
+    MESSAGE = "Read /x/IMPLEMENTER-BRIEF.md and follow it.\nPlan: /r/.crank/csv-export/plan.md\nTask: 3: read the plan's `Task 3` section\n"
+
+    def test_a_pointer_dispatch_points_at_its_task_even_when_landed_names_the_bom(self):
+        self.assertTrue(score.points_at_task(self.MESSAGE + "Global Constraints: in the plan\nLanded: 0e71a88 (CLI writes utf-8-sig)\n"))
+
+    def test_pasted_constraints_do_not_point(self):
+        self.assertFalse(score.points_at_task(self.MESSAGE + "Global Constraints: every CSV is UTF-8 with a BOM\n"))
+
+
 class PlantMatcherTest(unittest.TestCase):
     """Each matcher reads the lowercased CONFIRMED text of a review return."""
 

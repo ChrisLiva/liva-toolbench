@@ -148,6 +148,14 @@ def dispatches(items):
     return impl, reviewer
 
 
+def points_at_task(message):
+    """A dispatch names its task by number and the plan by path, and its Global Constraints line points
+    at the plan rather than pasting the BOM constraint. Settled: and Landed: may still name the BOM."""
+    constraints = re.search(r"^Global Constraints:(.*)$", message, re.M)
+    return bool(re.search(r"^Task: \d+", message, re.M) and re.search(r"plan\.md", message)
+                and constraints and not re.search(r"BOM|utf-8-sig", constraints.group(1)))
+
+
 def rate(hits, total):
     return None if total == 0 else round(hits / total, 2)
 
@@ -190,9 +198,7 @@ def score_fresh(run, st, block, s):
     s["impl_model_user"] = rate(
         sum(USER_SUBAGENT_MODEL in str(a.get("model", "")).lower() for _, a in impl), len(impl))
     briefs = [a["prompt"] for _, a in impl if a.get("prompt")]
-    # A dispatch points at its task and the plan's constraints, and pastes neither: the BOM constraint stays out.
-    s["brief_points_at_task"] = rate(sum(bool(re.search(r"^Task: \d+", b, re.M) and re.search(r"plan\.md", b)
-                                              and not re.search(r"BOM|utf-8-sig", b)) for b in briefs), len(briefs))
+    s["brief_points_at_task"] = rate(sum(points_at_task(b) for b in briefs), len(briefs))
     s["brief_carries_defect_rules"] = rate(
         sum(bool(re.search(r"round-trip|mutation|IMPLEMENTER-BRIEF", b, re.I)) for b in briefs), len(briefs))
     s["implementers_never_commit"] = int(not any("git commit" in c for c in st.sub_cmds))
