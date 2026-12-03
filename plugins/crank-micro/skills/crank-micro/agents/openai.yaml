@@ -1,0 +1,7 @@
+interface:
+  display_name: "Crank Micro"
+  short_description: "One interview, then a reviewed plan"
+  default_prompt: "Use $crank-micro:crank-micro to interview me about this and write a reviewed plan."
+
+policy:
+  allow_implicit_invocation: false

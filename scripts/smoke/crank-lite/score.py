@@ -14,12 +14,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import extract  # noqa: E402
 
-NEXT_PHASE = {"brainstorm": "SPEC.md", "spec": "PLAN.md", "plan": "lite-execute/SKILL.md"}
+NEXT_PHASE = {"brainstorm": "SPEC.md", "spec": "PLAN.md", "plan": "lite-execute/SKILL.md", "micro": "micro-execute/SKILL.md"}
 # The tracked docs DOMAIN-DOCS.md -> Homes lets an interview write: a glossary or its map at any depth, and an ADR directory.
 DOMAIN_DOC = re.compile(r"(?:^|/)(?:GLOSSARY|CONTEXT)(?:-MAP)?\.md$|(?:^|/)docs/(?:adr|decisions)/")
 CATALOGUE = [r"absen", r"permission|EACCES|EPERM", r"stale", r"destr|delet", r"limit|large|size", r"interrupt|concurren|partial|crash", r"trust|valid|ownership"]
 # PLAN.md hands a reviewer each pointer as an absolute path, so a lookup that names the brief in prose is no review
-REVIEW_BRIEF_RE = re.compile(r"(?:^|[\s`\"'(=:])/[^\s`\"')]*PLAN-REVIEW-BRIEF\.md")
+REVIEW_BRIEF_RE = re.compile(r"(?:^|[\s`\"'(=:])/[^\s`\"')]*PLAN-REVIEW(?:-BRIEF)?\.md")
 
 
 def turns_of(run):
@@ -52,7 +52,7 @@ def plan_review_dispatches(run):
 
 def reviewer_dispatched(dispatches):
     """Whether any plan review dispatch names the plan review brief."""
-    return int(any("PLAN-REVIEW-BRIEF" in json.dumps(d) for d in dispatches))
+    return int(any("PLAN-REVIEW" in json.dumps(d) for d in dispatches))
 
 
 def plan_stages(body):
@@ -107,7 +107,7 @@ def score(run):
         "failure_catalogue": sum(bool(re.search(p, body, re.I)) for p in CATALOGUE) if phase == "spec" else None,
     }
     s.update(pilot_counts(after) if scenario.endswith("-pilot") and after.exists() else {"pilot_shown": None, "pilot_page_responses": None})
-    if phase == "plan":
+    if phase in ("plan", "micro"):
         dispatches = plan_review_dispatches(run)
         stages = plan_stages(body)
         s["review_dispatched"] = reviewer_dispatched(dispatches)

@@ -15,6 +15,11 @@
       "category": "tools"
     },
     {
+      "name": "crank-micro",
+      "source": { "source": "local", "path": "./plugins/crank-micro" },
+      "category": "tools"
+    },
+    {
       "name": "crank-wizard",
       "source": { "source": "local", "path": "./plugins/crank-wizard" },
       "category": "tools"

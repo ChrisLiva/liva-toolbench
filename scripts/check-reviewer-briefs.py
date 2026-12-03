@@ -204,7 +204,12 @@ CANONICAL = {
     "INTERVIEW": "plugins/crank-lite/skills/crank-lite",
 }
 
-SKILL_DIRS = ["plugins/crank/skills", "plugins/crank-lite/skills", "plugins/crank-wizard/skills"]
+SKILL_DIRS = [
+    "plugins/crank/skills",
+    "plugins/crank-lite/skills",
+    "plugins/crank-micro/skills",
+    "plugins/crank-wizard/skills",
+]
 
 # Prose that points into another file by heading, resolved against the headings of the
 # file beside the pointer: `FILE.md → Heading`, the `Heading` section(s) of [FILE.md],

@@ -24,6 +24,14 @@
       "tags": ["crank", "lite", "brainstorm", "spec", "plan", "execute"]
     },
     {
+      "name": "crank-micro",
+      "source": "./plugins/crank-micro",
+      "description": "The smallest crank: one relentless interview to a reviewed plan, and one skill that executes it.",
+      "version": "0.1.0",
+      "category": "tools",
+      "tags": ["crank", "micro", "interview", "plan", "execute"]
+    },
+    {
       "name": "crank-wizard",
       "source": "./plugins/crank-wizard",
       "description": "Generates committed, cross-platform TUI wizards (Go + Bubble Tea) that walk a human through the steps only they can perform — brief up-front grilling, an immutable runtime, macOS and Windows builds verified.",

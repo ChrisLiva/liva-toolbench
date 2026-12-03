@@ -1,0 +1,12 @@
+{
+  "name": "crank-micro",
+  "description": "The smallest crank: one relentless interview to a reviewed plan, and one skill that executes it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Chris Liva",
+    "email": "chrislliva@gmail.com"
+  },
+  "license": "MIT",
+  "keywords": ["crank", "micro", "interview", "plan", "execute"],
+  "skills": "./skills/"
+}

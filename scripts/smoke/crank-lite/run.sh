@@ -3,7 +3,8 @@
 # Drives one headless crank-lite phase session against a clone of the ledger seed and saves
 # each turn's stream, the git state, and the .crank/ artifacts under <run-dir>.
 # Scenarios: brainstorm-ui, brainstorm-backend, spec-ui, spec-ui-verdict, spec-backend,
-# spec-backend-pilot, plan, plan-large.
+# spec-backend-pilot, plan, plan-large, micro.
+# micro runs crank-micro's one skill from a raw idea to its reviewed plan; pass plugins/crank-micro as <plugin-dir>.
 # spec-backend-pilot runs spec with --pilot and has a scripted client answer the page.
 # The scripted user agrees with each round, and the run ends with the turn that writes the phase's
 # artifact, since its readback waits for no reply; a phase that loads the next one on its own shows there.
@@ -44,6 +45,10 @@ case $scenario in
     mkdir -p .crank/bank-import && printf '*\n' > .crank/.gitignore
     cp "$here/../lite-execute/fixture/review-large/crank/spec.md" .crank/bank-import/
     artifact=plan.md ASK="$inv plan .crank/bank-import/spec.md, cut into stages" ;;
+  micro)
+    inv=/crank-micro:crank-micro
+    artifact=plan.md
+    ASK="$inv importing bank CSV exports into the ledger without creating duplicate entries" ;;
   *) echo "unknown scenario $scenario" >&2; exit 2 ;;
 esac
 cp -R .crank "$run/crank-before" 2> /dev/null || true

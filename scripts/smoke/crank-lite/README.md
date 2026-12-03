@@ -15,6 +15,7 @@ A scripted user replies "Agreed with your recommendations on these questions." t
 | `spec-backend` | `fixture/spec-backend/`, a brief with no look or interaction question | `spec .crank/csv-import-dedupe/brainstorm.md` | The same with no prototype offer: `prototype_mentions` counts a narrated skip |
 | `spec-backend-pilot` | `fixture/spec-backend/` | `spec .crank/csv-import-dedupe/brainstorm.md --pilot` | The rounds and the readback on the page, answered by `pilot_client.py`; `pilot_shown` and `pilot_page_responses` count them and `questions_asked` reads 0 |
 | `plan` | `../lite-execute/fixture/crank/spec.md` | `plan .crank/csv-export/spec.md` | The plan's parts, its stages, the heavy reviewer dispatch, the readback, and the hand-off to `/lite-execute` |
+| `micro` | the bare seed | `/crank-micro:crank-micro importing bank CSV exports …`, with `plugins/crank-micro` as the arm's plugin directory | crank-micro's whole skill: the destination, the rounds, the plan, its one cold review of `PLAN-REVIEW.md`, and the readback. `brainstorm-backend` gives the same idea to crank-lite |
 | `plan-large` | `../lite-execute/fixture/review-large/crank/spec.md` | `plan .crank/bank-import/spec.md, cut into stages` | A staged plan's review: one heavy reviewer over a long plan, the same dispatch a short plan gets. The ask names stages because neither plan phase gives a task count for a long plan |
 
 Each `fixture/<scenario>/` holds the `.crank/` directory a `brainstorm-*` run on crank-lite 1.52.0 left, copied whole so every mock path its brief names resolves.

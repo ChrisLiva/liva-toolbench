@@ -1,0 +1,7 @@
+interface:
+  display_name: "Micro Execute"
+  short_description: "Execute a plan, then review the whole diff"
+  default_prompt: "Use $crank-micro:micro-execute to implement, check, review, and commit the work in the provided plan."
+
+policy:
+  allow_implicit_invocation: false
