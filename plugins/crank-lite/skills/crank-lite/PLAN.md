@@ -74,14 +74,6 @@ By case, when a task:
 
 ## Review
 
-Once `plan.md` is written, read [PLAN-REVIEW-BRIEF.md](PLAN-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief, the plan, the spec when one exists, and this skill's `VOCABULARY.md`. The dispatch carries pointers only, each an absolute path, and blocks, so wait on it as INTERVIEW.md says to wait on a lookup batch. (per project decision: a staged plan gets the same one reviewer as any other, because across 22 real plans three review shards and their merge took a median 30 minutes against 14 for one reviewer, and the executions that followed confirmed no fewer review findings on the sharded plans, 2026-11-20.)
-
-Land each finding the reviewer returns:
-
-- **`CONFIRMED`, correcting a fact**: land its `old` → `new` edit in `plan.md` verbatim.
-- **`CONFIRMED`, with more than one defensible replacement**: a decision. Land it as written, and show it in the readback beside the replacement it beat.
-- **`REFUTED`**: no edit.
-
-Then strike or rewrite any Grounding entry a landed edit contradicts ([ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding).
+Once `plan.md` is written, read [PLAN-REVIEW-BRIEF.md](PLAN-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief, the plan, the spec when one exists, and this skill's `VOCABULARY.md`. Dispatch it and land its findings per [SKILL.md](SKILL.md) → Review. (per project decision: a staged plan gets the same one reviewer as any other, because across 22 real plans three review shards and their merge took a median 30 minutes against 14 for one reviewer, and the executions that followed confirmed no fewer review findings on the sharded plans, 2026-11-20.)
 
 Next step: `/lite-execute .crank/<slug>/plan.md`, in this session or a fresh one; one run carries the plan through its last task. For a staged plan, add that the user may bound a run at any stage gate (`stop after Task <N>`), and a run that ends short is reviewed when the last stage lands.

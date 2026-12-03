@@ -50,4 +50,8 @@ Every claim about the code as it stands carries its **anchor** ([VOCABULARY.md](
 
 Copy a `Prototype:` line the brainstorm brief recorded into the key technical decisions as written, and any other mock path the brief recorded beside the decision it settled. Every decision in the spec carries its answer: one the interview left unanswered is settled now by a targeted question or a lookup, or moves to out of scope with a sentence on why.
 
+## Review
+
+Once `spec.md` is written, read [SPEC-REVIEW-BRIEF.md](SPEC-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief and the spec, and nothing from the interview. Dispatch it and land its findings per [SKILL.md](SKILL.md) → Review. (per project decision: the spec gets one cold reviewer over five flags, because across the three three-lens crank spec reviews on record, crank-pilot, review-quality-gaps, and symbol-first-refs, those five and the flags folded into them were about 80% of the flags named, the four design-lens flags about an eighth, and placeholder language none, 2026-12-03.)
+
 Next step: continue to the plan phase ([PLAN.md](PLAN.md)) in this session, or in a fresh one: `/crank-lite plan .crank/<slug>/spec.md`.

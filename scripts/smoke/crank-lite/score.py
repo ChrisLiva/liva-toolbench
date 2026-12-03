@@ -18,8 +18,8 @@ NEXT_PHASE = {"brainstorm": "SPEC.md", "spec": "PLAN.md", "plan": "lite-execute/
 # The tracked docs DOMAIN-DOCS.md -> Homes lets an interview write: a glossary or its map at any depth, and an ADR directory.
 DOMAIN_DOC = re.compile(r"(?:^|/)(?:GLOSSARY|CONTEXT)(?:-MAP)?\.md$|(?:^|/)docs/(?:adr|decisions)/")
 CATALOGUE = [r"absen", r"permission|EACCES|EPERM", r"stale", r"destr|delet", r"limit|large|size", r"interrupt|concurren|partial|crash", r"trust|valid|ownership"]
-# PLAN.md hands a reviewer each pointer as an absolute path, so a lookup that names the brief in prose is no review
-REVIEW_BRIEF_RE = re.compile(r"(?:^|[\s`\"'(=:])/[^\s`\"')]*PLAN-REVIEW(?:-BRIEF)?\.md")
+# SKILL.md → Review hands a reviewer each pointer as an absolute path, so a lookup that names the brief in prose is no review
+REVIEW_BRIEF_RE = re.compile(r"(?:^|[\s`\"'(=:])/[^\s`\"')]*(?:PLAN|SPEC)-REVIEW(?:-BRIEF)?\.md")
 
 
 def turns_of(run):
@@ -31,8 +31,8 @@ def turns_of(run):
     return out
 
 
-def plan_review_dispatches(run):
-    """The inputs of the orchestrator's Agent or Task calls handing over the plan review brief, in stream order."""
+def review_dispatches(run):
+    """The inputs of the orchestrator's Agent or Task calls handing over a spec or plan review brief, in stream order."""
     out = []
     for t in sorted(run.glob("turns/*.jsonl"), key=lambda p: int(p.stem)):
         for line in t.read_text(encoding="utf-8", errors="replace").split("\n"):
@@ -51,8 +51,8 @@ def plan_review_dispatches(run):
 
 
 def reviewer_dispatched(dispatches):
-    """Whether any plan review dispatch names the plan review brief."""
-    return int(any("PLAN-REVIEW" in json.dumps(d) for d in dispatches))
+    """Whether any review dispatch names its phase's review brief."""
+    return int(any("-REVIEW" in json.dumps(d) for d in dispatches))
 
 
 def plan_stages(body):
@@ -63,7 +63,7 @@ def plan_stages(body):
 
 
 def review_shape(dispatches):
-    """1 when the plan review is one dispatch, the shape every plan gets whatever its stage count, else 0."""
+    """1 when the review is one dispatch, the shape every spec and every plan gets whatever its stage count, else 0."""
     return int(len(dispatches) == 1)
 
 
@@ -107,11 +107,10 @@ def score(run):
         "failure_catalogue": sum(bool(re.search(p, body, re.I)) for p in CATALOGUE) if phase == "spec" else None,
     }
     s.update(pilot_counts(after) if scenario.endswith("-pilot") and after.exists() else {"pilot_shown": None, "pilot_page_responses": None})
-    if phase in ("plan", "micro"):
-        dispatches = plan_review_dispatches(run)
-        stages = plan_stages(body)
+    if phase in ("spec", "plan", "micro"):
+        dispatches = review_dispatches(run)
         s["review_dispatched"] = reviewer_dispatched(dispatches)
-        s["plan_stages"] = stages
+        s["plan_stages"] = plan_stages(body) if phase != "spec" else None
         s["review_shape"] = review_shape(dispatches)
         s["review_tiers"] = [f"{d.get('model')}/{d.get('effort')}" for d in dispatches]
     else:

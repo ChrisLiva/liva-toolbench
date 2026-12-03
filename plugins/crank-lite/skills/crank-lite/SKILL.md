@@ -33,11 +33,23 @@ First rule that applies wins:
 
 Wherever they sit in the arguments, `--pilot` and `--no-pilot` are mode words: set them aside before applying the rules above, never reading one as a route or as part of the idea. **Interactive mode** is on when the invocation carried `--pilot`, or a loaded instruction file asks for interactive mode, and the invocation carried no `--no-pilot`. In interactive mode, read [PILOT.md](PILOT.md) when the phase reaches its first question round, readback, or prototype review.
 
+## Review
+
+The spec and plan phases each dispatch one heavy-tier reviewer once the artifact is written, handed what the phase file's Review section names. The dispatch carries pointers only, each an absolute path, and blocks, so wait on it as [INTERVIEW.md](INTERVIEW.md) says to wait on a lookup batch.
+
+Land each finding the reviewer returns:
+
+- **`CONFIRMED`, correcting a fact**: land its `old` → `new` edit in the artifact verbatim.
+- **`CONFIRMED`, with more than one defensible replacement**: a decision. Land it as written, and show it in the readback beside the replacement it beat.
+- **`REFUTED`**: no edit.
+
+Then strike or rewrite any Grounding entry a landed edit contradicts ([ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding).
+
 ## Phase end
 
 Every phase ends in this order:
 
-1. **Write the artifact** when the interview's frontier is empty (the plan phase then reviews it per [PLAN.md](PLAN.md) → Review). Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md) first when this is the effort's first artifact, when `.crank/<slug>/` already holds a different effort, or outside a git repo; a later artifact writes straight into its existing `.crank/<slug>/`. Either way, create a missing `.crank/` with a `.gitignore` containing `*`, and tell the user the path once.
+1. **Write the artifact** when the interview's frontier is empty (the spec and plan phases then review it per Review below). Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md) first when this is the effort's first artifact, when `.crank/<slug>/` already holds a different effort, or outside a git repo; a later artifact writes straight into its existing `.crank/<slug>/`. Either way, create a missing `.crank/` with a `.gitignore` containing `*`, and tell the user the path once.
 2. **Read it back** per [READBACK.md](READBACK.md), ending on step 3's hand-off. In interactive mode, send the readback to the page per [PILOT.md](PILOT.md).
 3. **Hand off** as the readback message's last lines: the phase file's next-step line, then one sentence saying the artifact can be copied elsewhere, printed inline, or deleted on request. After a long or compacted session, recommend a fresh session invoked with the artifact. In interactive mode, finish the hand-off per [PILOT.md](PILOT.md) → Hand-off.
 4. **Stop.** Load the next phase file only on an explicit "continue". A phase loaded on "continue" keeps the interactive mode the phase before it ran in.

@@ -39,6 +39,7 @@ SITES = [
     "plugins/crank-lite/skills/lite-execute/REVIEW-BRIEF.md",
     "plugins/crank-lite/skills/lite-review/SKILL.md",
     "plugins/crank-lite/skills/crank-lite/PLAN-REVIEW-BRIEF.md",
+    "plugins/crank-lite/skills/crank-lite/SPEC-REVIEW-BRIEF.md",
 ]
 
 # Every site sends its whole frontier as one batch per turn.
@@ -50,6 +51,7 @@ READ_LITERALS = {
     "plugins/crank/skills/crank/SPEC-REVIEW-BRIEF.md": ["Read the spec at"],
     "plugins/crank/skills/crank-execute/FINAL-REVIEW-BRIEF.md": ["read the spec in full"],
     "plugins/crank-lite/skills/crank-lite/PLAN-REVIEW-BRIEF.md": ["Read the plan in full"],
+    "plugins/crank-lite/skills/crank-lite/SPEC-REVIEW-BRIEF.md": ["Read the spec in full"],
 }
 
 # The sites whose agent edits the artifact under review land its findings through one uniqueness-asserting edit script.
@@ -107,6 +109,7 @@ FLAG_LITERALS = {
         "dead seam",
         "unreferenced prototype",
     ],
+    "plugins/crank-lite/skills/crank-lite/SPEC-REVIEW-BRIEF.md": ["ambiguity", "inaccuracy", "contradiction", "criteria gap", "open decision"],
 }
 
 # Files outside SITES that must carry a literal their own prose promises.
@@ -146,13 +149,15 @@ PRESENCE_LITERALS = {
     "plugins/crank/skills/crank/PLAN-TEMPLATE.md": ["\nPrototype: <"],
     "plugins/crank/skills/crank/SPEC.md": ["Cite what you assert", "](PROTOTYPE.md)", "](PILOT.md)"],
     "plugins/crank-lite/skills/crank-lite/PLAN.md": ["long plan", "](PROTOTYPE.md)", "](PLAN-REVIEW-BRIEF.md)", "one heavy-tier reviewer", "](PILOT.md)"],
-    "plugins/crank-lite/skills/crank-lite/SKILL.md": ["](PILOT.md)"],
+    "plugins/crank-lite/skills/crank-lite/SKILL.md": ["](PILOT.md)", "Land each finding the reviewer returns"],
     "plugins/crank/skills/crank/BRAINSTORM.md": ["](PROTOTYPE.md)", "](PILOT.md)"],
     # each plugin's interview protocol is the one hook that makes a phase keep the glossary and ADRs
     "plugins/crank/skills/crank/GRILLING.md": ["](DOMAIN-DOCS.md)"],
     "plugins/crank-lite/skills/crank-lite/INTERVIEW.md": ["](DOMAIN-DOCS.md)"],
     "plugins/crank-lite/skills/crank-lite/SPEC.md": [
         "](PROTOTYPE.md)",
+        "](SPEC-REVIEW-BRIEF.md)",
+        "one heavy-tier reviewer",
         "](PILOT.md)",
         # per project decision: crank-lite-slim's eval would pass this step's removal, so the gate holds it byte for byte
         "4. **Before closing the interview, walk the failure catalogue**, settling each item by a fact lookup, a policy question, or an acceptance criterion:\n"
