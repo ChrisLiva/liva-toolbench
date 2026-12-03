@@ -1,0 +1,3 @@
+# micro-execute keeps each user answer in the plan
+
+micro-execute's implementers and its reviewer start cold with the plan, so the plan is the only place an answer the user gives mid-run can reach them. In a run on 2026-12-03 the orchestrator passed the user's answer to a `Stop if:` inside the implementer's message and left the plan as it was; the cold reviewer then reported the user's own choice as a broken promise, and a fresh session would have stopped on the same line again. The orchestrator now lands each answer in the plan, everywhere it states what the answer changes, before work resumes. Handing the reviewer the conversation instead was rejected because it ends the cold read. The cost is one more plan edit at each stop.

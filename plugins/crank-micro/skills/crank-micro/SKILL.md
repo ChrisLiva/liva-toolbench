@@ -31,8 +31,8 @@ Then work the frontier in **rounds**, one round per turn:
 Use the repo's glossary terms and respect its ADRs. Suggest, as a numbered question in its round:
 
 - a **prototype**, when the question is how something should look, behave, or read. On a yes, follow [PROTOTYPE.md](PROTOTYPE.md).
-- a **glossary entry**, when a word the user uses conflicts with the glossary or the code, or carries two meanings. On a yes, follow [DOMAIN.md](DOMAIN.md).
-- an **ADR**, when an answer is hard to reverse, surprising without context, and a real trade-off. On a yes, follow [DOMAIN.md](DOMAIN.md).
+- a **glossary entry**, when a word the user uses conflicts with the glossary or the code, or carries two meanings. The question shows the entry, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
+- an **ADR**, when an answer is hard to reverse, surprising without context, and a real trade-off. The question shows the ADR, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
 
 Before the last round, walk the **failure catalogue** against the design: absence, permissions, staleness, destruction, limits, interruption (concurrency, retry, a crash midway), trust boundary. Each item ends as a fact, a decision, or an acceptance criterion.
 
@@ -85,7 +85,7 @@ Done when every criterion has its row and every task stands alone.
 
 ## 3. Review
 
-Dispatch one **cold** reviewer: a fresh heavy-tier subagent, handed [PLAN-REVIEW.md](PLAN-REVIEW.md) and the plan by absolute path and nothing else. Wait for its return, then land each finding's edit in the plan. For a finding marked `decision`, land your pick and carry it into the readback beside the option it beat.
+Dispatch one **cold** reviewer: a fresh heavy-tier subagent, handed [PLAN-REVIEW.md](PLAN-REVIEW.md) and the plan by absolute path and nothing else. Wait for its return, then land each finding's edit in the plan. For a finding marked `decision`, land the option you recommend and carry it into the readback beside the option it beat.
 
 ## 4. Readback
 

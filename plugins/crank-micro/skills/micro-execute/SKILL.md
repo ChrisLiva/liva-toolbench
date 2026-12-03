@@ -29,14 +29,14 @@ For each open task, in order:
 3. **Commit** the files the task changed, by path. Ask before committing a file on the pre-run list.
 4. **Mark** the task's heading in the plan with the commit SHA.
 
-The plan's destination is frozen and its road is open. A **detour** is a surprise whose fix still ships what the plan promises: fix it and keep it for the report. A **stop** is the user's decision: a task's `Stop if:` observed, a fix that would change what ships, or a red check whose cause you cannot name. Leave that task unmarked and uncommitted, and put the decision to the user with what you found, numbered options, and your recommendation. Running the skill again resumes at the first open task.
+The plan's destination is frozen and its road is open. A **detour** is a surprise whose fix still ships what the plan promises: fix it and keep it for the report. A **stop** is the user's decision: a task's `Stop if:` observed, a fix that would change what ships, or a red check whose cause you cannot name. Leave that task unmarked and uncommitted, and put the decision to the user with what you found, numbered options, and your recommendation. Land the user's answer in the plan, everywhere it states what the answer changes, before work resumes: the implementer and the reviewer learn of it from the plan alone. Running the skill again resumes at the first open task.
 
 Done when every task heading carries its SHA.
 
 ## 2. Review
 
 1. Run every `Gates:` command and fix what this run broke.
-2. Walk the plan's Coverage table. For each row, break its `fails when` behavior by hand, watch the check go red, restore the code, and watch it go green. A check that stays green proves nothing: fix the check.
+2. Walk the plan's Coverage table. For each row, break its `fails when` behavior by hand, watch the check go red, reverse your edit, and watch it go green. A check that stays green proves nothing: fix the check.
 3. Dispatch one **cold** reviewer, a fresh heavy-tier subagent, with this message and nothing else, and wait for its return:
 
    ```
