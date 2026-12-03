@@ -18,7 +18,7 @@ Interview the user relentlessly, as deep as the ask needs: its shape while that 
 Then work the frontier in **rounds**, one round per turn:
 
 - **Facts are yours.** Find in the code and docs whatever lives there, by standard-tier subagent when it takes a sweep, and fold each finding into the question it informs before the round goes out. Run it, don't recall: what the plan will lean on from a tool, flag, or library comes from running it once.
-- **Decisions are the user's.** Number each question that has more than one defensible answer, and word it so "yes" accepts your recommendation:
+- **Decisions are the user's.** Number each question that has more than one defensible answer, word it for a reader who has not read the code, and word it so "yes" accepts your recommendation:
 
   ```
   ❓ **Q1: <title>** <the question and its trade-off>
@@ -27,6 +27,7 @@ Then work the frontier in **rounds**, one round per turn:
 
 - **Defaults ride along.** A question with one defensible answer is a line under "Defaults, unless you object", beneath the numbered questions.
 - A question that hangs on one still open waits for a later round.
+- A question the user says they could not follow is still open, whatever answer came with it: ask it again by what each option changes for them, and wait for that answer.
 
 Use the repo's glossary terms and respect its ADRs. Suggest, as a numbered question in its round:
 
@@ -34,7 +35,7 @@ Use the repo's glossary terms and respect its ADRs. Suggest, as a numbered quest
 - a **glossary entry**, when a word the user uses conflicts with the glossary or the code, or carries two meanings. The question shows the entry, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
 - an **ADR**, when an answer is hard to reverse, surprising without context, and a real trade-off. The question shows the ADR, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
 
-Before the last round, walk the **failure catalogue** against the design: absence, permissions, staleness, destruction, limits, interruption (concurrency, retry, a crash midway), trust boundary. Each item ends as a fact, a decision, or an acceptance criterion.
+The last round carries the **failure catalogue**, walked against the design: absence, permissions, staleness, destruction, limits, interruption (concurrency, retry, a crash midway), trust boundary. It shows one line per item, each ending as a fact with its source, a numbered question, or an acceptance criterion.
 
 Done when the frontier is empty: every branch visited, nothing silently assumed. A hedge is an open question, so it stays on the frontier.
 
@@ -80,6 +81,8 @@ Numbered. Each is observable from outside the code.
 Tasks are **tracer bullets**: each a thin vertical slice through every layer it touches, verifiable on its own, with any prefactoring first. Write each for the **weakest executor**, an agent that starts cold with that one task's text and the repo: state the behavior and each decision the code cannot tell it, and leave the code to it.
 
 Coverage holds one row per acceptance criterion. `fails when` names the behavior whose removal turns that check red.
+
+A decision you meet while writing reopens the interview: ask it as a round, and write on once it is answered.
 
 Done when every criterion has its row and every task stands alone.
 

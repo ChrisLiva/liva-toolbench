@@ -25,7 +25,7 @@ For each open task, in order:
    Task: <N>
    ```
 
-2. **Check.** Run the task's check yourself and read its output. A red check goes back to the implementer with that output. After a second red, name the cause yourself, quoting the output line that shows it, before anyone tries a third fix.
+2. **Check.** Run the task's check yourself and read its output. When the return's `Red:` shows no failure seen before the change, break the task's behavior by hand, watch the check go red, and reverse your edit. A red check goes back to the implementer with that output. After a second red, name the cause yourself, quoting the output line that shows it, before anyone tries a third fix.
 3. **Commit** the files the task changed, by path. Ask before committing a file on the pre-run list.
 4. **Mark** the task's heading in the plan with the commit SHA.
 
@@ -36,8 +36,8 @@ Done when every task heading carries its SHA.
 ## 2. Review
 
 1. Run every `Gates:` command and fix what this run broke.
-2. Walk the plan's Coverage table. For each row, break its `fails when` behavior by hand, watch the check go red, reverse your edit, and watch it go green. A check that stays green proves nothing: fix the check.
-3. Dispatch one **cold** reviewer, a fresh heavy-tier subagent, with this message and nothing else, and wait for its return:
+2. Walk the plan's Coverage table. For each row, break its `fails when` behavior by hand, watch the check go red, reverse your edit, and watch it go green. A check that stays green proves nothing: change the check until that break turns it red, and commit it. A row no check can turn red goes to the user as a decision. The walk is done when every row has gone red.
+3. Once the gates are green, the walk is done, and `git status` shows the tree as the walk found it, dispatch one **cold** reviewer, a fresh heavy-tier subagent, with this message and nothing else, and wait for its return:
 
    ```
    Read <absolute path to this skill's CODE-REVIEW.md> and follow it.

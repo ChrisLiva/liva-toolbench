@@ -12,6 +12,7 @@ Run the task's check after your last edit, leave your changes uncommitted, and r
 
 ```
 Files: <each file you changed>
+Red: <the test and the failure line it printed before your change, or why none was seen>
 Check: <the command, its exit status, and the last lines it printed>
 Detours: <each, with what you found, or none>
 Stop: <what you observed and your recommendation, or none>
