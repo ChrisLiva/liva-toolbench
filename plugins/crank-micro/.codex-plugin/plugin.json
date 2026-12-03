@@ -1,6 +1,6 @@
 {
   "name": "crank-micro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The smallest crank: one relentless interview to a reviewed plan, and one skill that executes it.",
   "keywords": ["crank", "micro", "interview", "plan", "execute"],
   "skills": "./skills/",

@@ -27,7 +27,7 @@
       "name": "crank-micro",
       "source": "./plugins/crank-micro",
       "description": "The smallest crank: one relentless interview to a reviewed plan, and one skill that executes it.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "tools",
       "tags": ["crank", "micro", "interview", "plan", "execute"]
     },
