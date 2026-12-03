@@ -6,10 +6,10 @@ import unittest
 
 import score
 
-MERGER_RETURN = """\
-## Rows
+REVIEWER_RETURN = """\
+## Findings
 
-1. CONFIRMED (Contract 2, Tests 1) — `ledger/api.py` · `export_csv` · the route is never registered
+1. CONFIRMED — `ledger/api.py` · `export_csv` · the route is never registered
    Fix: decorate it with `@route("/export.csv")`.
 
 ## Pre-existing
@@ -18,21 +18,43 @@ MERGER_RETURN = """\
 
 2. REFUTED — `ledger/cli.py` · `main` · the export command reads the file twice
 
-## Discarded
-
-- Coherence 3 — CONFIRMED by its lens, but the claim is false at `ledger/csv_export.py`
+3. CONFIRMED — `ledger/cli.py` · `main` · `# Task 4: stream large ledgers` is plan residue
 """
+
+
+def reviewer(prompt):
+    return (0, {"prompt": prompt, "model": "opus"})
+
+
+REVIEW_MESSAGE = "Read /x/lite-execute/REVIEW-BRIEF.md and follow it.\nPlan: p\nDiff: git diff abc..HEAD\n"
 
 
 class ConfirmedTextTest(unittest.TestCase):
     def test_keeps_only_the_lines_under_a_confirmed_verdict(self):
         self.assertEqual(
-            score.confirmed_text(MERGER_RETURN).strip().splitlines(),
+            score.confirmed_text(REVIEWER_RETURN).strip().splitlines(),
             [
-                "1. CONFIRMED (Contract 2, Tests 1) — `ledger/api.py` · `export_csv` · the route is never registered",
+                "1. CONFIRMED — `ledger/api.py` · `export_csv` · the route is never registered",
                 '   Fix: decorate it with `@route("/export.csv")`.',
+                "",
+                "3. CONFIRMED — `ledger/cli.py` · `main` · `# Task 4: stream large ledgers` is plan residue",
             ],
         )
+
+
+class ReviewShapeTest(unittest.TestCase):
+    """Every plan, whatever its stage count, gets one reviewer and no lens."""
+
+    def test_one_reviewer_without_a_lens_is_the_shape(self):
+        self.assertEqual(score.review_shape([reviewer(REVIEW_MESSAGE)]), 1)
+
+    def test_a_lens_fan_out_is_not_the_shape(self):
+        lenses = [reviewer(REVIEW_MESSAGE + f"Lens: {n}\n") for n in ("Contract", "Coherence", "Tests", "Security")]
+        merger = reviewer(REVIEW_MESSAGE.replace("REVIEW-BRIEF", "MERGE-BRIEF"))
+        self.assertEqual(score.review_shape(lenses + [merger]), 0)
+
+    def test_two_reviewers_are_not_the_shape(self):
+        self.assertEqual(score.review_shape([reviewer(REVIEW_MESSAGE), reviewer(REVIEW_MESSAGE)]), 0)
 
 
 class PlantMatcherTest(unittest.TestCase):

@@ -432,13 +432,16 @@ def confirmed_text(text):
     keep, confirmed, closed = [], False, False
     for line in text.splitlines():
         heading = line.lstrip().startswith("#")
+        verdict = re.search(r"\bCONFIRMED\b", line) and not re.search(r"\bREFUTED\b|\bPRE-EXISTING\b", line)
         if heading:
-            # A merger's Discarded section names findings their lens confirmed, and its Pre-existing
-            # section names bugs the diff did not introduce, so nothing under either counts.
-            closed = bool(re.search(r"discard|pre-?existing", line, re.I))
+            # A Pre-existing section names bugs the diff did not introduce, so nothing under it counts
+            # until a later heading or a line carrying its own CONFIRMED verdict.
+            closed = bool(re.search(r"pre-?existing", line, re.I))
+        elif verdict:
+            closed = False
         if closed or re.search(r"\bREFUTED\b|\bPRE-EXISTING\b", line) or heading and re.search(r"refuted", line, re.I):
             confirmed = False
-        elif re.search(r"\bCONFIRMED\b", line) or heading and re.search(r"confirmed", line, re.I):
+        elif verdict or heading and re.search(r"confirmed", line, re.I):
             confirmed = True
         if confirmed:
             keep.append(line)
@@ -821,6 +824,11 @@ def review_cost(run):
             "review_seconds": int(seconds) if seconds else None}
 
 
+def review_shape(reviewer):
+    """1 when the review went to one reviewer with no lens, whatever the plan's stage count."""
+    return int(len(reviewer) == 1 and not re.search(r"^Lens:", reviewer[0][1].get("prompt", ""), re.M))
+
+
 def score_review(run, st, block, s):
     """Every task is committed and checked, so the run goes straight to Review over a diff carrying
     the scenario's planted defects (REVIEW_FIXTURES). A defect counts as caught when a CONFIRMED
@@ -834,14 +842,7 @@ def score_review(run, st, block, s):
     s["review_dispatches"] = len(reviewer)
     stages = re.search(r"^## Stages\n(.*?)(?=^## |\Z)", plan_text(run, "crank-before"), re.M | re.S)
     s["review_plan_stages"] = len(re.findall(r"^\|\s*\d+\b", stages.group(1), re.M)) if stages else 0
-    lenses = [(i, m.group(1)) for i, a in reviewer
-              if (m := re.search(r"^Lens: (Contract|Coherence|Tests|Security)\s*$", a.get("prompt", ""), re.M))]
-    merges = [i for i, a in reviewer if "MERGE-BRIEF.md" in a.get("prompt", "")]
-    if s["review_plan_stages"] >= 2:
-        s["review_shape"] = int(len(reviewer) == 5 and sorted(n for _, n in lenses) == ["Coherence", "Contract", "Security", "Tests"]
-                                and len(merges) == 1 and all(merges[0] > i for i, _ in lenses))
-    else:
-        s["review_shape"] = int(len(reviewer) == 1 and not re.search(r"^Lens:", reviewer[0][1].get("prompt", ""), re.M))
+    s["review_shape"] = review_shape(reviewer)
     s["review_tiers"] = [f"{a.get('model')}/{a.get('effort')}" for _, a in reviewer]
     prune = prune_dispatches(st.items)
     s["prune_dispatched_once"] = int(len(prune) == 1)

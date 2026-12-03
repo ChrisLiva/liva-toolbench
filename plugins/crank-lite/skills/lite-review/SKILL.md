@@ -48,8 +48,7 @@ Read [VOCABULARY.md](VOCABULARY.md) for the working language: the **deletion tes
 
 - Never raise what a compiler, type-checker, formatter, or linter already catches, nor a matter of taste.
 - A deletion or consolidation finding passes the **deletion test**: the complexity it removes concentrates rather than reappearing across callers.
-- A security finding answers question 4 and cites two `file:line` anchors, its cause and where it lands: outside input reaching an interpreter unescaped (SQL, shell, markup, file path, deserializer), cited from where the input enters to the sink it reaches; an entry point that acts without the authentication or ownership check its sibling entry points apply, cited with the check its sibling applies; a secret or personal data (a password, a credential, a key) written to a log, an error message, a URL, or the repo, cited from where the value is read to where it is written; a protection the diff weakens, cited from the changed line to a path it no longer guards; code fetched or installed from an unpinned or unverified source, cited from the fetch or install line to the line that runs what it fetched.
-- No security finding: hardening with no reachable path, a missing rate limit, a risk that exists only in test fixtures, and input from a caller the code already trusts.
+- A security finding answers question 4 and is a **security finding** as [VOCABULARY.md](VOCABULARY.md) → Code language defines it: its two `file:line` anchors, and none on that entry's no-finding list.
 - **Never cut required behavior.** Trust-boundary validation, data-loss and error paths, security checks, and accessibility are never "unnecessary surface", however simple their removal would make the code.
 
 ## The repo's rules
@@ -62,7 +61,7 @@ Read the repo's own rules as they stood at BASE, each with `git show <BASE>:<pat
 
 ## Classes
 
-For each defect you find whose cause is code a search can find, such as a condition, a call, a literal, or a missing guard, run one repo-wide search for that code before you treat the defect as a one-off: only the search shows whether it is a repeatable mistake. Read each hit and judge it against what the code around it promises (its name, its help or doc text, its tests, what its callers expect), not against this diff's task. Code that stood before the diff is not correct for having stood, so a hit on lines the diff did not touch gets the same probe. A hit where the same failure is reachable is a **site**; any other hit is not. A defect with a site beyond its own line gets a **class**: one phrase naming the mistake by what the code does, not the requirement it breaks, and that search as a single shell command whose output lists each hit as `file:line`. List every site in the same candidate, each as `file:line`; a site on lines the diff did not touch is fixed with the rest. (per project decision: every defect with a searchable cause gets the search, not only one the reviewer judges repeatable, because on two Sonnet runs of the `review` smoke seed the reviewers left a second site, on lines the diff never touched, unfixed, 2026-11-20.)
+For each defect you find whose cause is code a search can find, run the search [VOCABULARY.md](VOCABULARY.md) → Code language describes under **site / class** before you treat the defect as a one-off: only the search shows whether it is a repeatable mistake. A class candidate carries its class phrase, its search command, and every site.
 
 ## Pre-existing defects
 

@@ -68,8 +68,8 @@ Resolve the tiers once per run:
 2. Otherwise, use this fallback:
 
 <subagent-tiers>
-- **standard** fallback (implementers and review lenses): Claude Code `model: sonnet` · Codex Luna at high effort · Cursor Composer
-- **heavy** fallback (adversarial review, its merge, and the test prune): Claude Code `model: opus` · Codex Sol at high effort · Cursor Sol at high effort
+- **standard** fallback (implementers): Claude Code `model: sonnet` · Codex Luna at high effort · Cursor Composer
+- **heavy** fallback (adversarial review and the test prune): Claude Code `model: opus` · Codex Sol at high effort · Cursor Sol at high effort
 </subagent-tiers>
 
 ## Shape
@@ -117,13 +117,13 @@ Every invocation, resumed runs included, write these lines with every line fille
 
 Pre-flight: branch <current branch>
 Shape: <sequential | parallel | solo>
-Subagents: standard = <model> (implementers, review lenses) · heavy = <model> (adversarial review, test prune) · resolved from <user CLAUDE.md | project CLAUDE.md/AGENTS.md | harness fallback>
+Subagents: standard = <model> (implementers) · heavy = <model> (adversarial review, test prune) · resolved from <user CLAUDE.md | project CLAUDE.md/AGENTS.md | harness fallback>
 Tasks: <N> (<M> remaining, <R> this run)
 Bound: <Task <N>, the plan's last | Task <N>, the user's stop | Task <N>, the stage <S> gate the user named>
 Base: <HEAD before the first task>
 ```
 
-On the `Subagents` line, write the resolved model names, never bare tier labels; `resolved from` names the instruction file you mapped the tiers onto, or `harness fallback`. A solo run's line reads `Subagents: heavy = <model> (adversarial review, test prune) — implementation inline · resolved from <source>`; when it reviews a plan of two or more stages, it opens with `standard = <model> (review lenses) · `.
+On the `Subagents` line, write the resolved model names, never bare tier labels; `resolved from` names the instruction file you mapped the tiers onto, or `harness fallback`. A solo run's line reads `Subagents: heavy = <model> (adversarial review, test prune) — implementation inline · resolved from <source>`.
 
 Completion criterion: the plan's Progress block opens with this run's filled Pre-flight lines, written before any other edit, commit, or dispatch.
 
@@ -131,7 +131,7 @@ Completion criterion: the plan's Progress block opens with this run's filled Pre
 
 Before the first task:
 
-- Read the `## Verification language` section of [VOCABULARY.md](VOCABULARY.md), plus the **seam** entry above it, and the plan's **Global Constraints** section when it has one. Global Constraints bind every task alongside the task's own lines.
+- Read the `## Verification language` and `## Code language` sections of [VOCABULARY.md](VOCABULARY.md), plus the **seam** entry above them, and the plan's **Global Constraints** section when it has one. Global Constraints bind every task alongside the task's own lines.
 - Read the `While implementing` and `Detours and stops` sections of [IMPLEMENTER-BRIEF.md](IMPLEMENTER-BRIEF.md). In a solo run, hold your inline work to them, and handle each finding they tell an implementer to return under Detours and stops below; in every run, hold your own fixes to them.
 - Find each `Prototype:` line that names a winner, in the plan and in the spec its `Spec:` header names, and read the winning variant at the path it names, or the block copied beneath it. Each task that builds or reshapes a line's surface gets that line on its dispatch's `Prototype:` slot; in a solo run, build that surface from the variant yourself.
 - Run `git status --porcelain` and keep its file list: those files hold the user's uncommitted work.
@@ -200,27 +200,25 @@ Once every box is checked:
 
 1. Run the full suite once. Fix what this run broke and commit each fix, staged as in Task loop step 3. A failure counts as pre-existing only when the same test fails the same way at `Base`: check it in a temporary `git worktree` at `Base` with the repo's dependencies installed, then remove the worktree. A pre-existing failure is a retro note.
 2. Walk the plan's **Coverage** table, when it carries one, row by row. Re-run a row's verify step unless it ran green this session after the last commit that touched a file it exercises. A row marked human-only goes to Close the loop as an action only a human can perform.
-3. Dispatch the review, each dispatch carrying only its filled message:
-   - **A plan with one stage or no Stages table**: one heavy-tier reviewer with this message:
+3. Dispatch the review: one heavy-tier reviewer, whatever the plan's stage count, carrying only this filled message. (per project decision: one heavy reviewer reads every plan's whole diff, with security and deletion as two of its check groups, in place of four standard lens reviewers and a merger for a plan of two or more stages, because a two-stage fix plan paid for five subagents that confirmed nothing and a `crank-review` run straight after the four lenses still confirmed a dozen findings, mostly deletion; if one reviewer catches fewer of `review-large`'s planted defects than the lenses did, the fan-out returns, decided by diff size, with Deletion as a fifth lens, 2026-12-02.)
 
-     ```
-     Read <absolute path to this skill's REVIEW-BRIEF.md> and follow it.
-     Plan: <plan path>
-     Spec: <the path the plan's Spec: header names, or none>
-     Base: <the Progress block's Base SHA>
-     Diff: git diff <Base>..HEAD
-     Vocabulary: <absolute path to this skill's VOCABULARY.md>
-     ```
-   - **A plan with two or more stages**: four standard-tier lens reviewers in one wave. Each gets the message above plus two lines: `Lens: <Contract | Coherence | Tests | Security>` and `Findings: <absolute path to .crank/<slug>/review-<contract | coherence | tests | security>.md>`. Once all four have returned, dispatch one heavy-tier merger with the single reviewer's message, its first line replaced by `Read <absolute path to this skill's MERGE-BRIEF.md> and follow it.`, plus two lines: `Review brief: <absolute path to this skill's REVIEW-BRIEF.md>` and `Findings: <the four Findings paths>`. (per project decision: security gets its own lens reviewer where the review fans out and is one more check group for a single reviewer, because the attacker's read is a different pass from the contract read, 2026-11-19.)
+   ```
+   Read <absolute path to this skill's REVIEW-BRIEF.md> and follow it.
+   Plan: <plan path>
+   Spec: <the path the plan's Spec: header names, or none>
+   Base: <the Progress block's Base SHA>
+   Diff: git diff <Base>..HEAD
+   Vocabulary: <absolute path to this skill's VOCABULARY.md>
+   ```
 
-   No dispatch carries a rule file's path or text: every reviewer and the merger read the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` themselves, as the review brief tells them to. (per project decision: reviewers read `REVIEW.md` as it stood at `Base`, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff, 2026-11-19.)
-4. Fix every `CONFIRMED` finding the reviewer or the merger returns and re-run the check that covers it, or record it in the retro's deviations with the reason it stands. A merged row whose `Plan decision:` line quotes a recorded user decision goes to Close the loop as a decision. Commit the fixes as in step 1. A finding that names a class is fixed at every site it lists (per project decision: a class fix reaches every site in the repo, because a sibling left behind is the next review's finding, 2026-11-19):
+   No dispatch carries a rule file's path or text: the reviewer reads the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` themselves, as the review brief tells them to. (per project decision: reviewers read `REVIEW.md` as it stood at `Base`, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff, 2026-11-19.)
+4. Fix every `CONFIRMED` finding the reviewer returns and re-run the check that covers it, or record it in the retro's deviations with the reason it stands. A finding whose fix would reverse a recorded user decision goes to Close the loop as a decision. Commit the fixes as in step 1. A finding that names a class is fixed at every site it lists (per project decision: a class fix reaches every site in the repo, because a sibling left behind is the next review's finding, 2026-11-19):
    - A fix that changes behavior gets a failing test first at each seam the sites sit behind; sites behind one seam share one test.
    - Re-run the class search before you commit, and read its output for an instance left.
    - A fix to a site on lines `git diff <Base>..HEAD` neither added nor changed lands in a commit apart from the fixes to sites on lines it did. A site on an untouched line of a changed file counts as outside.
    - A site whose fix would change a contract the plan or the spec names is not fixed: fix the class's other sites first, and carry it to Close the loop as a decision. The class finding stays open until the user answers.
 
-   Record each `PRE-EXISTING` finding for the retro and fix none: the diff did not introduce it. A single reviewer's `PRE-EXISTING` lines stand as returned, and a merger lists them under its `## Pre-existing` heading.
+   Record each `PRE-EXISTING` finding for the retro and fix none: the diff did not introduce it.
 
 Completion criterion: every `CONFIRMED` finding is fixed and re-verified by the same check, recorded in the retro's deviations with the reason it stands, or carried to Close the loop as a decision, every class search ran after its fix, and every `PRE-EXISTING` finding is recorded for the retro, unfixed.
 

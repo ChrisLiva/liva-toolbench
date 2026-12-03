@@ -4,7 +4,7 @@ You implement the one plan task your message names. Hold your work to the plan's
 
 Before you start:
 
-1. Read the `## Verification language` section of the `VOCABULARY.md` your message names, plus the **seam** entry above it.
+1. Read the `## Verification language` and `## Code language` sections of the `VOCABULARY.md` your message names, plus the **seam** entry above them.
 2. Confirm each grounding line at its evidence before you build on it.
 
 ## While implementing

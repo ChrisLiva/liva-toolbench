@@ -150,6 +150,7 @@ Whatever the shape, create this run's **brief directory** — where briefs, repo
 | `final-review-rubric.md` | [FINAL-REVIEW-BRIEF.md](FINAL-REVIEW-BRIEF.md) | copy | copy |
 | `final-merge-rubric.md` | [FINAL-MERGE-BRIEF.md](FINAL-MERGE-BRIEF.md) | copy | copy |
 | `re-review-rubric.md` | [RE-REVIEW-BRIEF.md](RE-REVIEW-BRIEF.md) | copy | skip |
+| `vocabulary.md` | [VOCABULARY.md](VOCABULARY.md) | copy | copy — the review rubrics read its `## Code language` section |
 
 The orientation sweep: write the template into the brief dir, seed its unfilled slots from `.crank/<slug>/grounding.md` entries where that file exists ([ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding), then dispatch a standard-tier subagent to fill the rest from a repo sweep — except the Commands block, which copies the plan's `Gates:` line. The sweep verifies each seeded line at its citation instead of skipping filled slots, so `orientation.md` carries only facts verified this run.
 

@@ -238,8 +238,9 @@ plan-walk brief, to the rules their prose carries — each sends its whole looku
 uniqueness-asserting edit script, and carries the flag phrases its own `FLAG_LITERALS`
 entry names — and holds every site to prose free of cost justification and of the
 Claude-only preprocessing listed under *Cross-harness plugins*. Beyond the sites, it
-presence-checks the literals an orchestrator skill's own prose promises — the
-`PRESENCE_LITERALS` map — with no vocabulary or preprocessing rule applied. It also
+presence-checks the literals an orchestrator skill's own prose promises, and the class
+search and security list that `VOCABULARY.md`'s `Code language` section holds for every
+review brief — the `PRESENCE_LITERALS` map — with no vocabulary or preprocessing rule applied. It also
 replaces the hand-run `diff -q` loop over the reference copies: for every reference a
 skill's own markdown links, the copy must exist and match its canonical. It resolves
 every prose pointer to a section (`FILE.md → Heading`, the `` `Heading` `` section of
