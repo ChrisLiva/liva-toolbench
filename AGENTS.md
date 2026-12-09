@@ -206,6 +206,12 @@ repo's internal agent definitions (`crank-*` agents). Per-harness specifics — 
 standard/heavy subagent model tiers and effort mappings for Claude Code, Codex, and
 Cursor — live in one small XML block per skill, not scattered through the body.
 
+**A skill runs alone.** Each crank skill is used on projects that run no other crank
+skill, so a step that reads another skill's artifact, such as a plan under `.crank/`,
+is conditional on the project having one. Name the sources a step may consult and
+leave the search to the agent; write a procedure only when a transcript shows the
+agent failing without one.
+
 **Sharing a reference file between two skills:** keep the **canonical** file in one
 skill's directory and commit a **real copy** into every other skill that needs it,
 each `SKILL.md` referencing its own copy with a relative link — `[FILE.md](FILE.md)`.
@@ -587,6 +593,10 @@ review could plausibly reverse (offline vs CDN, port vs direct call, which libra
 …)` marker, not just in chat — e.g. a reference doc that pins a library choice notes
 it "(per project decision: …)" beside the choice. This is what stops coding
 agents from re-suggesting the option you already ruled out.
+
+A marker records a choice between alternatives and names the one ruled out. The run
+that showed a rule was needed is not a decision: it goes in the commit body, not the
+skill, because the agent running the skill reads every inline note on every run.
 
 `crank-micro` is the exception: its skill files carry no rationale, and each settled
 choice is an ADR under `docs/adr/` (per project decision: the agent running a skill
