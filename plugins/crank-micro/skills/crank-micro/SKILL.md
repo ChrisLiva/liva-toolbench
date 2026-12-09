@@ -13,7 +13,17 @@ Take the user's ask from idea to a reviewed plan: one interview, then synthesis.
 
 Interview the user relentlessly, as deep as the ask needs: its shape while that is open, then its behavior, then how to build it. Map what is open as a **design tree**. Its **frontier** is every decision whose prerequisites are settled.
 
-**Destination first.** Send your reading of the problem and what "done" looks like, alone, in two lines, and have the user confirm it. Every later question orients to it.
+**Destination first.** Send your reading of the problem and what "done" looks like, in two lines, with the **reach** question beneath them and nothing else:
+
+```
+❓ **Reach:** how far should this plan go? Pick one.
+1. **Targeted**: <the smallest change that gets to done, in this ask's terms>
+2. **Comprehensive**: <the wider problem this ask is one case of, which you would survey before the first design question>
+```
+
+Have the user confirm the destination and pick the reach, which stays open until they name one. Every later question orients to both.
+
+On **comprehensive**, the first round opens on the approach. Sweep the code for the wider problem and everything it touches, then ask Q1 as two or three **approaches**, each optimizing for a different thing, each with the "done" it reaches and what it costs. The approach the user picks becomes the destination. From Q1 on, each ➡️ is the answer that serves the destination most fully.
 
 Then work the frontier in **rounds**, one round per turn:
 

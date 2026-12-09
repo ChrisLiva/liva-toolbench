@@ -48,6 +48,7 @@ case $scenario in
   micro)
     inv=/crank-micro:crank-micro
     artifact=plan.md
+    REPLY="Comprehensive reach. $REPLY"  # crank-micro's reach question carries no recommendation to agree with
     ASK="$inv importing bank CSV exports into the ledger without creating duplicate entries" ;;
   *) echo "unknown scenario $scenario" >&2; exit 2 ;;
 esac
