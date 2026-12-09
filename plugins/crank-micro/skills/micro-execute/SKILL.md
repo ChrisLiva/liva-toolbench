@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Micro Execute
 
-Carry one plan to shipped code. You orchestrate: implementers build, you check and commit, and one reviewer reads the whole diff.
+Carry one plan to shipped code. Run it **solo**: you build each task, check it, and commit it, and one reviewer reads the whole diff. A plan of more than five tasks goes to implementers instead, one fresh subagent per task, and you check and commit what each returns.
 
 The plan is the path given, or the one `.crank/*/plan.md` with tasks still open. A task whose heading carries a commit SHA is done.
 
@@ -17,7 +17,7 @@ Before the first task, keep the list of files `git status` already shows as chan
 
 For each open task, in order:
 
-1. **Build.** Dispatch one fresh standard-tier implementer with this message, and wait for its return:
+1. **Build.** Solo, you are the implementer: follow [IMPLEMENT.md](IMPLEMENT.md) for this task and keep the return it asks for. In a plan of more than five tasks, counting the done ones, dispatch one fresh standard-tier implementer with this message instead, and wait for its return:
 
    ```
    Read <absolute path to this skill's IMPLEMENT.md> and follow it.
@@ -29,7 +29,7 @@ For each open task, in order:
 3. **Commit** the files the task changed, by path. Ask before committing a file on the pre-run list.
 4. **Mark** the task's heading in the plan with the commit SHA.
 
-The plan's destination is frozen and its road is open. A **detour** is a surprise whose fix still ships what the plan promises: fix it and keep it for the report. A **stop** is the user's decision: a task's `Stop if:` observed, a fix that would change what ships, or a red check whose cause you cannot name. Leave that task unmarked and uncommitted, and put the decision to the user with what you found, numbered options, and your recommendation. Land the user's answer in the plan, everywhere it states what the answer changes, before work resumes: the implementer and the reviewer learn of it from the plan alone. Running the skill again resumes at the first open task.
+The plan's destination is frozen and its road is open. A **detour** is a surprise whose fix still ships what the plan promises: fix it and keep it for the report. A **stop** is the user's decision: a task's `Stop if:` observed, a fix that would change what ships, or a red check whose cause you cannot name. Leave that task unmarked and uncommitted, and put the decision to the user with what you found, numbered options, and your recommendation. Land the user's answer in the plan, everywhere it states what the answer changes, before work resumes: a fresh implementer and the reviewer learn of it from the plan alone. Running the skill again resumes at the first open task.
 
 Done when every task heading carries its SHA.
 
