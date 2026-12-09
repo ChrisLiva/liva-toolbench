@@ -21,7 +21,7 @@ Rewording a load-bearing comment is taste, not an opportunity, and so are punctu
 
 **Consolidate.** One explanation written at several sites. The same rationale in three function comments, a module header repeated in a README, a docstring copied across siblings. Name the one place it belongs (usually the module or the function that owns the concept) and delete the copies, so the next change edits it once.
 
-**Correct.** Prose the code has made untrue. Check every claim against the code it describes: named parameters, return shapes, defaults, error behavior, referenced files, functions, and flags. A symbol the file no longer has, a parameter list the signature outgrew, a README step the CLI no longer accepts: each is a row. The remedy corrects the claim when it is still load-bearing and deletes it when the code now says the same thing plainly.
+**Correct.** Prose the code has made untrue. Check every claim against the code it describes: named parameters, return shapes, defaults, error behavior, referenced files, functions, and flags. A symbol the file no longer has, a parameter list the signature outgrew, a README step the CLI no longer accepts: each is a row. The remedy corrects the claim when it is still load-bearing and deletes it when the code now says the same thing plainly. Over a diff scope this reaches past the touched lines: search the repo for each symbol the diff renamed, moved, removed, or re-signed, and prose the diff made untrue is a row wherever it sits.
 
 ## Fragile references
 
@@ -33,5 +33,5 @@ Nothing above allows touching prose that tools read or that carries obligations:
 
 ## Return format
 
-One row per opportunity: `file:line` (or a `file:start-end` range), altitude **prose**, the kind (delete | trim | consolidate | correct), the problem in one sentence, and the remedy in one sentence. A consolidate row lists every site it folds; a correct row quotes the claim and states what the code does. That is the whole return; a clean scope returns an empty list.
+One row per opportunity: `file:line` (or a `file:start-end` range) with the prose it cites quoted, a long passage by its opening words, altitude **prose**, the kind (delete | trim | consolidate | correct), the problem in one sentence, and the remedy in one sentence. A consolidate row lists every site it folds; a correct row quotes the claim and states what the code does. That is the whole return; a clean scope returns an empty list.
 </prose-rubric>
