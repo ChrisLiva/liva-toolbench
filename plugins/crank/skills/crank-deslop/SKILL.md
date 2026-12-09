@@ -19,7 +19,7 @@ High conviction over coverage: a plan of the moves worth making beats an invento
 
 ## Hard Rules
 
-- **Three finders, one wave.** Dispatch exactly one finder per altitude, each over the whole scope, all together and exactly once. With the user, narrow any scope one finder cannot read whole. (per project decision: the slop and structure briefs have a finder over a diff run the diff unfiltered and read every changed file whole, because on 2026-12-03 a structure finder filtered its diff to `src scripts` and never read the tests, 106 of the range's 221 added lines, and a slop finder vouched for file idioms it had seen only as hunks.)
+- **Three finders, one wave.** Dispatch exactly one finder per altitude, each over the whole scope, all together and exactly once. With the user, narrow any scope one finder cannot read whole.
 - **Read-only until the user asks for rows to be applied.** The one earlier write is the plan file in step 4.
 - **Behavior unchanged.** Every planned fix preserves behavior except a clear bug fix, whose plan row declares the behavior change. A remedy that changes behavior any other way is not a row, however arguable the improvement.
 - **Not a linter.** The plan carries nothing a compiler, type-checker, formatter, or linter catches, and no matter of taste.
@@ -51,7 +51,7 @@ Dispatch the finders. Hand each its brief, the file inventory or diff command, a
 Merge the rows yourself, since no finder saw another's altitude:
 
 - Read the lines every row cites and drop any row the code does not bear out.
-- Drop a row whose remedy reverses a recorded decision: a `(per project decision: …)` marker, an ADR, a rule in the project's instruction files, or, over a diff, a decision or out-of-scope line in the plan or spec whose tasks wrote that diff. Look for that plan or spec under `.crank/`, newest first, by the changed files it names, and read its decisions once before judging the rows. (per project decision: the merge checks decisions because on 2026-12-03 the one structure row over a crank-mem commit range raised a linked read from 100 ms to 1000 ms, which that range's own plan had ruled out hours earlier; the finder called it "arguably a fix", and the row was dropped only because the project's memory tool happened to surface the decision.)
+- Drop a row whose remedy reverses a recorded decision: a `(per project decision: …)` marker, an ADR, memory, a rule in the project's instruction files, or, over a diff, a decision or out-of-scope line in the plan or spec whose tasks wrote that diff. If the user or project uses other crank skills, you can look for a relevant plan or spec under `.crank/`.
 - A slop or prose row inside code a structure move deletes anyway folds into that move.
 - Repeats of one slop shape fold into one row listing its sites.
 - A finder's closing line about a sibling's altitude is a lead, not a row, until you ground it in the code yourself.
