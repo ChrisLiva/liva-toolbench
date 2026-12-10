@@ -1,6 +1,6 @@
 # Prototype
 
-Several structurally different variants of one user-facing surface, one switcher, one command to run, and a recorded verdict. Every file lives under `.crank/<slug>/prototype/` ([ARTIFACT-HOME.md](ARTIFACT-HOME.md)). No mock code ships, and no phase deletes or moves a file until the plan's execution finishes, because the spec, the plan, and execution read the winner at the path the `Prototype:` line records. On a reopen, skip to step 3 with the files already there. (per project decision: standalone mocks only, never mounted in a real route or held on a branch or worktree, so a native-screen mock shows layout and hierarchy, not platform feel.)
+Several structurally different variants of one user-facing surface, one switcher, one command to run, and a recorded verdict. Every file lives under `.crank/<slug>/prototype/` ([ARTIFACT-HOME.md](ARTIFACT-HOME.md)). No mock code ships, and no phase deletes or moves a file until the plan's execution finishes, because the spec, the plan, and execution read the winner at the path the `Prototype:` line records. On a reopen, skip to step 3 with the files already there. Mocks are standalone only, never mounted in a real route or held on a branch or worktree, so a native-screen mock shows layout and hierarchy, not platform feel.
 
 ## Flow
 
@@ -12,7 +12,7 @@ State the question the prototype answers in one line, then take the rung the sur
 - **CLI output, help text, or flags.** Fenced blocks in chat, one per variant, over one shared sample input. You compose this rung yourself and write no file. Skip to step 4. On the user's request, a scratch script under the prototype directory prints the same variants.
 - **Interactive TUI.** A scratch program under the prototype directory that imports the project's TUI library, runs by one command, and cycles variants on one key.
 
-Default to 3 variants and cap at 5. Give each a key (`A`, `B`, `C`), a name, and a structural direction. Variants differ in structure, meaning layout, information hierarchy, or primary affordance, never only in color or copy. (per project decision: the cap is 5 because past it variants stop differing in structure.)
+Default to 3 variants and cap at 5. Give each a key (`A`, `B`, `C`), a name, and a structural direction. Variants differ in structure, meaning layout, information hierarchy, or primary affordance, never only in color or copy. The cap is 5 because past it variants stop differing in structure.
 
 Completion criterion: the question, the rung, and one distinct structural direction per variant are written down, and the token, host chrome, and fixture sources are named by path.
 

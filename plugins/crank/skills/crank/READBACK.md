@@ -1,7 +1,7 @@
 # Readback protocol
 
 1. **Open the readback** once the artifact is written and any adversarial review's edits are in the file. The interview settled every decision but those the review leaves to the user. Land each such decision's recommendation in the file before you send, so the file already holds what the user accepts by moving on.
-2. **Send the readback message** below. It ends the phase: it waits for no approval, and running its next-step command accepts each listed recommendation. (per project decision: the readback no longer waits for "done", because 0 of 11 crank-lite readbacks brought a change and four were approved within 10 seconds, while a reply with changes still lands below, 2026-12-02.)
+2. **Send the readback message** below. It ends the phase: it waits for no approval, and running its next-step command accepts each listed recommendation. A wait for approval costs a turn that rarely brings a change, and a reply with changes is still folded in below.
 3. **Fold in feedback** below when the user replies with anything other than the next step.
 
 In interactive mode the page's readback keeps its approve or changes verdict, and the interactive-mode reference says how each lands.

@@ -22,7 +22,7 @@ When the phase's incoming artifact states no destination, meaning the problem an
      - **Defaults, unless you object**: each question with one defensible answer, such as a plan from a review covering all its confirmed findings, listed under that heading after the numbered questions, one line each giving the answer you will take. The defaults the user does not object to are settled with the round's answers. A round of defaults alone is not sent: they ride the next round with a numbered question, or the readback.
      - Where the choice is between a spot fix and the root fix, the recommendation leads with the root fix and states its cost.
 
-     (per project decision: a round numbers only real decisions and lists the rest as defaults, because 86 of 197 typed messages in two weeks were a bare "agreed", "done", "1", or "continue", and review-sourced fix plans asked 41 questions to get 2 overrides, 2026-12-02.)
+     A numbered question with one defensible answer costs the user a turn spent typing "agreed".
   5. **Wait for the user's answers**, then recompute the frontier from them; a resolved decision doesn't reopen in a later round.
 - **Ends when:** the frontier is empty, every branch visited and nothing left silently assumed.
 - **Escalate when:** never; a hedge or a "we'll see" is not a resolution, so its question stays on the frontier.

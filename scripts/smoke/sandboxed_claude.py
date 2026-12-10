@@ -16,10 +16,10 @@ from pathlib import Path
 # a session keeps only these, so an SSH agent, CLI login, or API key in the caller's environment never reaches it
 SESSION_ENV = ("HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "SHELL",
                "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_DISABLE_1M_CONTEXT")
-# per project decision: an allowlist, because RemoteTrigger, PushNotification, SendMessage, and the like act on the user's account outside the sandbox
+# an allowlist, because RemoteTrigger, PushNotification, SendMessage, and the like act on the user's account outside the sandbox
 SESSION_TOOLS = ["Agent", "Task", "Bash", "Edit", "Glob", "Grep", "Read", "Skill", "ToolSearch", "WebFetch", "WebSearch", "Write"]
 TOOL_FLAGS = ["--tools", ",".join(SESSION_TOOLS)]
-# per project decision: shell commands reach package registries and nothing else
+# shell commands reach package registries and nothing else
 PUBLIC_HOSTS = ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org"]
 OWN_PLUGINS_OFF = {"crank@liva-toolbench": False, "crank-lite@liva-toolbench": False}
 

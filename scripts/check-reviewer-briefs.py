@@ -159,7 +159,7 @@ PRESENCE_LITERALS = {
         "](SPEC-REVIEW-BRIEF.md)",
         "one heavy-tier reviewer",
         "](PILOT.md)",
-        # per project decision: crank-lite-slim's eval would pass this step's removal, so the gate holds it byte for byte
+        # crank-lite-slim's eval would pass this step's removal, so the gate holds it byte for byte
         "4. **Before closing the interview, walk the failure catalogue**, settling each item by a fact lookup, a policy question, or an acceptance criterion:\n"
         "   - absence;\n"
         "   - permission family (which sibling failures get the same treatment — EPERM beside EACCES);\n"

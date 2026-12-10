@@ -34,7 +34,7 @@ If the target is ambiguous (committed work *and* uncommitted changes both presen
 
 Find candidates yourself — no finder subagents. First read the repo's rules (The repo's rules below).
 
-Read the diff through three lenses: **correctness & contract** (questions 1 and 3), **simplicity & deletion** (question 2), and **security** (question 4), where you read the diff as an attacker would, following each value that arrives from outside the code's trust to where it lands. (per project decision: the security lens is a third read on the main thread, so the run keeps its one dispatch, 2026-11-19.)
+Read the diff through three lenses: **correctness & contract** (questions 1 and 3), **simplicity & deletion** (question 2), and **security** (question 4), where you read the diff as an attacker would, following each value that arrives from outside the code's trust to where it lands. The security lens is a third read on the main thread, so the run keeps its one dispatch.
 
 Honor any focus in the argument (e.g. "especially simplicity") by weighting the lenses — but a focus never suppresses a correctness finding or a confirmed security finding; only a skip in the repo's `REVIEW.md` does. Each candidate carries `file:line`, the claim, why it matters, and the smallest fix.
 
@@ -53,7 +53,7 @@ Read [VOCABULARY.md](VOCABULARY.md) for the working language: the **deletion tes
 
 ## The repo's rules
 
-Read the repo's own rules as they stood at BASE, each with `git show <BASE>:<path>`: `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` at the repository root and in each directory above a changed file. A file absent at BASE yields nothing and no finding. For a symlink at BASE (mode `120000` in `git ls-tree <BASE> <path>`), `git show` prints only its target's name: read that target with `git show <BASE>:<target>`, and count a file you reach twice once. (per project decision: reviewers read `REVIEW.md` as it stood at BASE, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff, 2026-11-19.)
+Read the repo's own rules as they stood at BASE, each with `git show <BASE>:<path>`: `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` at the repository root and in each directory above a changed file. A file absent at BASE yields nothing and no finding. For a symlink at BASE (mode `120000` in `git ls-tree <BASE> <path>`), `git show` prints only its target's name: read that target with `git show <BASE>:<target>`, and count a file you reach twice once. Reviewers read `REVIEW.md` as it stood at BASE, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff.
 
 - A diff line that breaks a rule one of those files states is a finding that cites the rule's file and heading and the breaching `file:line`.
 - A path or a class of finding that `REVIEW.md` says to skip is not reported. A check `REVIEW.md` adds is applied, even where the Rubric would call its subject taste.

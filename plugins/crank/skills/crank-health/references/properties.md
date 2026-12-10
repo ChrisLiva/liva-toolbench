@@ -2,10 +2,8 @@
 
 What the `property tests` row says and what to do with its one finding. The row reads each
 project's test files for a property-testing library and executes nothing, so it runs in the
-quick profile. It is context for test quality and never a grade (per project decision:
-property tests are context plus an offer, because the mutation score already rewards a suite
-whose properties kill mutants, and a letter for owning a library would count it twice,
-2026-11-19).
+quick profile. It is context for test quality and never a grade (property tests are context plus an offer, because the mutation score already rewards a suite
+whose properties kill mutants, and a letter for owning a library would count it twice).
 
 | language | counted as a property test | library the scan offers |
 | --- | --- | --- |

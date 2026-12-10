@@ -54,7 +54,7 @@ When working in this repo, you are usually creating, editing, or testing plugin 
 
 The skill plugins (`crank`, `crank-lite`, `crank-micro`, `crank-wizard`, `effective-html`) ship as cross-harness plugins and contain manifests plus `skills/`. `crank-micro` is the from-zero rewrite of crank-lite in two skills: `crank-micro` runs one interview, then writes a plan and has it reviewed once, and `micro-execute` builds that plan task by task and has the whole diff reviewed once. A rule joins either only when a transcript shows the behavior missing, the rules a plan and a diff are held to live only in `PLAN-REVIEW.md` and `CODE-REVIEW.md`, and the gate resolves its pointers but lists none of its files in `SITES` or the literal maps (docs/adr/0008-crank-micro-earns-each-rule-from-a-transcript.md). The mod `agent-effort` is Claude-only because Claude Code alone runs function hooks, so it has no `.codex-plugin/` manifest and no Codex index entry. Its `hooks/hooks.json` names one hooks module under `modules` (`hooks/register.tsx`), `types/index.d.ts` declares the `$.state` values it keeps, and `tests/` holds the tests `claude plugin test plugins/<name>` runs; `claude plugin validate plugins/<name>` checks the module the way the engine loads it. The engine writes `.claude-plugin/types/` and `tsconfig.json` into the plugin folder on each load, and git ignores both. `crank-pilot` is Claude-only because a plugin's `bin/` reaches PATH only in Claude Code, so it has no `.codex-plugin/` manifest and no Codex index entry; it is tested with `python3 -m unittest discover -s plugins/crank-pilot/tests`, and its page with `pnpm install --frozen-lockfile` once, then `node --import ./plugins/crank-pilot/tests/page/hooks.js --test --test-force-exit plugins/crank-pilot/tests/page/*.test.js`. Its lint, format, type, dead-code and complexity tools are pinned dev dependencies installed once each: `pnpm install --frozen-lockfile` at the repo root for the JS tools, `uv sync --locked` in `plugins/crank-pilot` for the Python ones (ruff, pyright, vulture, complexipy in `.venv/`, versions in `pyproject.toml` and `uv.lock`); the plugin holds no `package.json` and no JS lockfile. In `crank-pilot`, a fact or a behavior two modules need has one home that both import: the page's send, refusal handling, and draft debounce live in `page/app.js`'s context, its DOM helpers in `page/dom.js`, the accepted image extensions in `pilot/store.py` → `IMAGE_TYPES`, and the command's request to the server in `pilot/cli.py` → `call` (the final review of 2026-11-22 found each one built two or three times by separate tasks). `crank-pilot`'s validation turns every failed read of an effort file, `OSError` and `UnicodeDecodeError` alike, into a problem line, so `show` exits 2 for a file the agent can fix and never 1 with a traceback (pilot-review-fixes found two unguarded reads in `pilot/validate.py`, 2026-11-22). After hand-reverting a mutation in a crank-pilot module, delete `plugins/crank-pilot/**/__pycache__` before the green run: a revert that keeps the file's size within the same second leaves a stale `.pyc` that Python reuses (pilot-review-fixes Task 1, 2026-11-22). A mutation survey of `pilot/validate.py` → `_answer` finds its "must be an object" return surviving every test: its one caller `_answers` passes only dicts, so that flip is equivalent, not a missing test (pilot-static-tooling Task 7, 2026-11-23). A test that writes the store's heartbeat file before its first `show` tests nothing, because the server that `show` starts deletes it on start (`pilot/server.py` → `main`, at `store.heartbeat_file.unlink`); set page state through a running server instead (pilot-static-tooling test prune, 2026-11-23). An `aislop-ignore-next-line` inside a multi-line expression goes on the line directly above the line aislop reports, not above the statement (pilot-static-tooling Task 8, 2026-11-23). Run prettier on crank-pilot from `plugins/crank-pilot`: its `.prettierignore` is read only from the working directory, so `prettier --write` from the repo root reformats the vendored `page/vendor/*.min.js` (`prettier --check plugins/crank-pilot/page/vendor` from the root flags 2 files, from the plugin none; pilot-branch-review, 2026-11-23). A page-test fixture for a value the server computes, such as a kept version's `file`, uses a value the page could not derive and answers only that value, so a page that ignores the server's value fails (pilot-branch-review's review found five fixtures serving the path the page used to build itself, 2026-11-23). Other component directories shown above are supported by the plugin format when a plugin needs them.
 
-`plugins/crank/skills/crank-health/scripts/health.py` is the scanner crank-health's steps run (per project decision: the mechanical half of a health run is a script, not prose an agent follows; across six agent-run scans on this machine about 15% of the shell calls ran an analyzer and the rest went to shell quirks, hand-written output parsers and re-derived denominators, and no two runs wrote findings the same way). It inventories a repo, chooses each project's analyzers, runs them, and writes every finding in one schema; `healthlib/` holds one module per language reference (`jsts.py` beside `references/jsts.md`), plus `common.py`, `properties.py`, `inventory.py` and `grade.py` for their references and the shared `cli`, `runner`, `settle` and `report` modules. A quick-profile command, an ownership rule's implementation and a severity lookup live in that code only, and each reference says how to read the rows the code writes: stating a command in both places is how the earlier `detect.sh` drifted from the references until it was deleted. The skill prose addresses the script relative to the skill's own directory, never through `${CLAUDE_PLUGIN_ROOT}`. It needs Python 3.11 and the standard library alone. Test it with `python3 -m unittest discover -s plugins/crank/skills/crank-health/scripts/tests`, which the gate also runs. To check that a scanner change keeps its output, scan one fixed `git worktree add` checkout with the old and the new scanner and diff the run dirs: scanning `.` also diffs the edit's own dirty-path count and Python line count (health-deslop Task 2, 2026-11-10). A row's printed name is `Row.label` (tool plus subject), and every `--tool` filter matches it through `healthlib/cli.py` → `tool_named`, never `Row.tool` alone: tools.md showed `model check m/X.tla` while `rerun` and `verdict` matched only the bare tool (health-model-check review, 2026-11-29). `grades.md`'s basis lists four reasons and folds the rest into `… N more` (`healthlib/grade.py` → `_why_not`), so a reference never promises a row's text appears there (the same review found two references that did).
+`plugins/crank/skills/crank-health/scripts/health.py` is the scanner crank-health's steps run (the mechanical half of a health run is a script, not prose an agent follows, because an agent running the analyzers by hand spends most of its shell calls on shell quirks, hand-written output parsers and re-derived denominators, and no two runs write findings the same way). It inventories a repo, chooses each project's analyzers, runs them, and writes every finding in one schema; `healthlib/` holds one module per language reference (`jsts.py` beside `references/jsts.md`), plus `common.py`, `properties.py`, `inventory.py` and `grade.py` for their references and the shared `cli`, `runner`, `settle` and `report` modules. A quick-profile command, an ownership rule's implementation and a severity lookup live in that code only, and each reference says how to read the rows the code writes: stating a command in both places is how the earlier `detect.sh` drifted from the references until it was deleted. The skill prose addresses the script relative to the skill's own directory, never through `${CLAUDE_PLUGIN_ROOT}`. It needs Python 3.11 and the standard library alone. Test it with `python3 -m unittest discover -s plugins/crank/skills/crank-health/scripts/tests`, which the gate also runs. To check that a scanner change keeps its output, scan one fixed `git worktree add` checkout with the old and the new scanner and diff the run dirs: scanning `.` also diffs the edit's own dirty-path count and Python line count (health-deslop Task 2, 2026-11-10). A row's printed name is `Row.label` (tool plus subject), and every `--tool` filter matches it through `healthlib/cli.py` → `tool_named`, never `Row.tool` alone: tools.md showed `model check m/X.tla` while `rerun` and `verdict` matched only the bare tool (health-model-check review, 2026-11-29). `grades.md`'s basis lists four reasons and folds the rest into `… N more` (`healthlib/grade.py` → `_why_not`), so a reference never promises a row's text appears there (the same review found two references that did).
 
 `tools/` holds standalone utilities that no marketplace catalog lists. `tools/claude-effort/claude_effort.py` is a standard-library curses TUI that edits the effort and auto-compact keys in your user settings. It also shows each model's effort precedence, the level a session or subagent on that model starts at, and the window at which that model's sessions compact. Run it from a project directory with `python3 tools/claude-effort/claude_effort.py`, and test it with `python3 -m unittest discover tools/claude-effort`.
 
@@ -215,7 +215,7 @@ agent failing without one.
 **Sharing a reference file between two skills:** keep the **canonical** file in one
 skill's directory and commit a **real copy** into every other skill that needs it,
 each `SKILL.md` referencing its own copy with a relative link — `[FILE.md](FILE.md)`.
-**Never symlink** (per project decision: the Codex plugin installer drops symlinks
+**Never symlink** (the Codex plugin installer drops symlinks
 when it snapshots a plugin, so symlinked reference files silently vanish from Codex
 installs — real copies are the only shape that survives every harness). Don't add a
 `_shared/` dir reached by an absolute or `${CLAUDE_PLUGIN_ROOT}` path either. Example:
@@ -258,14 +258,13 @@ either shipped OS fails the gate on this darwin machine instead of on a teammate
 It runs the tests of `crank-health`'s scanner, which need no network and no
 analyzer on PATH. It runs the tests of `crank-pilot`, which start loopback servers on
 OS-assigned ports and need no network. Both suites run through one `check_unittests(failures, <dir>)`; a new suite adds a call to it, never a copy of it. It also runs the page tests of `crank-pilot` on Node against jsdom, and fails with `run pnpm install --frozen-lockfile first` when jsdom is not installed (docs/adr/0006-page-tests-run-on-node-and-jsdom.md). It then runs crank-pilot's pinned tools through one `check_tool(failures, label, argv, cwd, env, focus)`, called from `check_pilot_tools`; a new tool adds an entry to that list, never a copy of the runner. A tool that exits non-zero fails with a `FAIL crank-pilot <label>:` line carrying the last six lines of its output (aislop's carries each `[ERROR]` line and its location instead, since its output ends in a repair-plan footer), and a missing binary fails with its name. The Python tools run from `plugins/crank-pilot` out of its `.venv/bin/`: `ruff check`, `ruff format --check`, `pyright`, `vulture` and `complexipy --failed`. The JS tools run out of the root `node_modules/.bin/`: `oxlint --deny-warnings`, `prettier --check .` (from the plugin, so its `.prettierignore` is read), `tsc --noEmit`, `knip`, `fallow health`, `fallow dead-code` and `aislop scan`. Two lock checks, `pnpm install --frozen-lockfile --offline --lockfile-only` and `uv lock --check --offline`, fail a dependency edited without its lock and leave `node_modules/` and `.venv/` alone. The Python tools need `.venv/bin/ruff`, not just `.venv/`, because a failed `uv sync` leaves an empty `.venv/`. When `node_modules/.bin/oxlint` is missing the JS checks fail once with `FAIL crank-pilot JS tools: run pnpm install --frozen-lockfile first`, and when `plugins/crank-pilot/.venv/bin/ruff` is missing the Python checks fail once with `FAIL crank-pilot Python tools: run uv sync --locked in plugins/crank-pilot first`. Pyright needs `node` on PATH, and then runs offline. Finally it runs `claude plugin validate plugins/agent-effort --strict`
-and `claude plugin test plugins/agent-effort` on the installed Claude Code (per project
-decision: the gate depends on the `claude` CLI, because the mod's API changes between
-releases; 2.1.323 added a required `isCollapsed` prop to the band, and the mod's tests
-kept passing while validate reported four type errors nothing ran, 2026-11-13). A
+and `claude plugin test plugins/agent-effort` on the installed Claude Code (the gate
+depends on the `claude` CLI, because the mod's API changes between releases, and the mod's
+tests can keep passing while validate reports type errors nothing ran). A
 failure there after a Claude Code update means the engine moved, not the commit under test.
 
 A pinned literal records what the prose promised when it was pinned; it does not
-freeze the wording (per project decision: a gate literal must not block a better
+freeze the wording (a gate literal must not block a better
 wording). When a rewrite carries the same behavior in new words, change the literal
 in `FLAG_LITERALS`, `PRESENCE_LITERALS`, or `BATCH_LITERALS` in the same commit. The
 strings running code parses are a different kind of contract and change only with
@@ -297,8 +296,8 @@ writes its reports to `reports/skill-eval/`. It is a second opinion, not a gate.
 Tier 1 (schema, security, PII, quality and harness checks, no model) on each named skill,
 or on every skill, and Tier 2 similarity of every skill's name and description, using
 Ollama's `nomic-embed-text` embeddings on this machine. It scans a copy of the tracked
-and unignored files (per project decision: scanning the worktree counted the gate's
-ignored `__pycache__` and `.complexipy_cache` dirs as shipped bytecode and failed
+and unignored files (a scan of the worktree counts the gate's
+ignored `__pycache__` and `.complexipy_cache` dirs as shipped bytecode and fails
 crank-health on bytecode findings no install carries). Some findings are known false
 positives, so leave the code alone: crank-health's Bandit B610 (a method named
 `.extra()`, not Django's) and B314 (cppcheck XML the scanner wrote itself) and its
@@ -312,9 +311,8 @@ similarity by design; a rising score means two descriptions compete for selectio
 skill: Claude Code (Sonnet unless `SKILL_EVAL_AGENT_MODEL` names another model) does each
 case with and without the skill, and Opus (`SKILL_EVAL_LLM_MODEL` overrides it) writes the
 cases and grades the attempts. Every session signs in with a `claude setup-token` token that
-the script reads from the `skill-eval-claude-oauth` Keychain item (per project decision:
-Tier 3 bills the Claude subscription, not API credits, and Opus, not a local model, writes
-and grades the cases, 2026-11-18). SkillEvaluator calls its case writer and judge through an
+the script reads from the `skill-eval-claude-oauth` Keychain item (Tier 3 bills the Claude subscription, not API credits, and Opus, not a local model, writes
+and grades the cases). SkillEvaluator calls its case writer and judge through an
 OpenAI chat API, so `scripts/claude_chat_shim.py` serves one on 127.0.0.1 and answers each
 request with a `claude -p` session that has no tools and an empty `CLAUDE_CONFIG_DIR`, so
 none of the user's CLAUDE.md, plugins or hooks shape a grade. SkillEvaluator
@@ -551,8 +549,7 @@ Headless runs (`claude -p …`) bill against the Claude subscription and count t
 the account's usage limit: on 2026-10-05, after about 65 Sonnet smoke sessions in one
 afternoon, 14 sessions in a five-minute window returned the account's spend-limit
 message instead of running. A change to a skill gets at most three smoke or eval runs
-in all, counting every rep and base arm (per project decision: at most three runs per
-skill change): one Sonnet run per scenario the change touches, compared against earlier
+in all, counting every rep and base arm: one Sonnet run per scenario the change touches, compared against earlier
 runs of the base, with a moved check settled by reading transcripts rather than by
 another rep. Both `batch.sh` scripts hold this budget: they require `SMOKE_SCENARIOS`,
 run Sonnet unless `SMOKE_MODELS` names other models, and exit before starting more than
@@ -564,7 +561,7 @@ A headless session skips permission prompts on your machine, so every harness st
 through `scripts/smoke/sandboxed_claude.py` or its `settings()` and `session_env()`: on
 2026-10-31 an eval session authenticated to a real Gitea server with the user's SSH key
 and pulled later commits into its workspace. The file holds the OS sandbox settings, the
-environment allowlist, and the tool allowlist (per project decision: shell commands reach
+environment allowlist, and the tool allowlist (shell commands reach
 only package registries, and a session gets only the tools the skills use). The sandbox
 covers shell commands only, so `Read`, `Edit`, `Write`, and `WebFetch` stay outside it;
 a harness that needs those bounded adds a `PreToolUse` hook, as `crank-lite-slim` does.
@@ -585,23 +582,22 @@ action it gates, and read the transcript line behind any non-zero count.
 
 ---
 
-## Record settled decisions where the next agent will look
+## State a rule's reason beside the rule
 
-When you land a load-bearing design choice inside a skill — a tradeoff a future
-review could plausibly reverse (offline vs CDN, port vs direct call, which library)
-— record it **inline in that skill's reference doc** with a `(per project decision:
-…)` marker, not just in chat — e.g. a reference doc that pins a library choice notes
-it "(per project decision: …)" beside the choice. This is what stops coding
-agents from re-suggesting the option you already ruled out.
+A rule in a skill carries its reason in plain prose, in the same sentence or the
+next: what the rule prevents, or why the option it rules out loses. Where a future
+review could plausibly reverse a choice (offline vs CDN, port vs direct call, which
+library), name the option ruled out, so a coding agent does not suggest it again.
 
-A marker records a choice between alternatives and names the one ruled out. The run
-that showed a rule was needed is not a decision: it goes in the commit body, not the
-skill, because the agent running the skill reads every inline note on every run.
+The reason is general and undated. It carries no date, run count, cost figure,
+session, or effort name, and no label such as "per project decision": an incident
+goes stale while the rule it prompted still stands, and the agent running the skill
+reads every line on every run. The run that showed a rule was needed goes in the
+commit body. A sentence that only restates its rule is cut.
 
 `crank-micro` is the exception: its skill files carry no rationale, and each settled
-choice is an ADR under `docs/adr/` (per project decision: the agent running a skill
-reads every inline note on every run, and the note is written for whoever edits the
-skill, 2026-12-02).
+choice is an ADR under `docs/adr/`, because the agent running a skill reads every
+inline note on every run, and the note is written for whoever edits the skill.
 
 ---
 

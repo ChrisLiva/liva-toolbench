@@ -9,7 +9,7 @@ Read-only: do NOT edit, checkout, reset, stash, commit, or otherwise mutate the 
 
 Ground every row in prose you read beside the code it describes; a remedy changes what the reader is told, never what the program does.
 
-A comment or docstring is load-bearing, however it is phrased, when it carries a *why*, a constraint the code cannot state, or a `(per project decision: …)` marker. Everything else is a cut. Read every comment and docstring the scope holds and judge it sentence by sentence: keep the sentence a reader could not recover from the code beside it, cut the rest. Over agent-written code, that is most of them, so expect delete and trim rows by the dozen, not a handful.
+A comment or docstring is load-bearing, however it is phrased, when it carries a *why* or a constraint the code cannot state. Everything else is a cut. Read every comment and docstring the scope holds and judge it sentence by sentence: keep the sentence a reader could not recover from the code beside it, cut the rest. Over agent-written code, that is most of them, so expect delete and trim rows by the dozen, not a handful.
 
 Rewording a load-bearing comment is taste, not an opportunity, and so are punctuation and comment style. Length is not taste: one point spread over five sentences is a trim row however well each sentence reads.
 
@@ -29,7 +29,7 @@ A **fragile** reference is one the next unrelated edit falsifies: a line number 
 
 ## Never cut required prose
 
-Nothing above allows touching prose that tools read or that carries obligations: license and copyright headers; suppression directives and their reasons (`noqa`, `eslint-disable`, `@ts-expect-error`, `#[allow]`, and their kin); doc comments a documentation generator publishes for a public API; pragmas and shebangs; and a `(per project decision: …)` marker. Treat these as code, not prose.
+Nothing above allows touching prose that tools read or that carries obligations: license and copyright headers; suppression directives and their reasons (`noqa`, `eslint-disable`, `@ts-expect-error`, `#[allow]`, and their kin); doc comments a documentation generator publishes for a public API; and pragmas and shebangs. Treat these as code, not prose.
 
 ## Return format
 

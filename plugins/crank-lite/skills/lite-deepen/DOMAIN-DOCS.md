@@ -1,6 +1,6 @@
 # Domain docs
 
-The `.crank/` artifacts are gitignored and end with the effort. Two tracked docs outlive it: the **glossary**, which holds the project's domain language, and the **ADRs**, which hold the decisions a later reader would otherwise undo. An interview sharpens both as it runs and writes to either only on the user's yes (per project decision: a glossary entry is offered like an ADR, never written unasked, 2026-11-21). They are the only files a design phase writes outside `.crank/`, and each approved write is committed at once as its own docs commit, holding that file alone. (per project decision: an approved write is committed when it is made, because two efforts in one checkout both left uncommitted edits in the glossary, and an execute run that asked before committing a file with pre-run edits then staged two glossary entries inside another, 2026-12-02.)
+The `.crank/` artifacts are gitignored and end with the effort. Two tracked docs outlive it: the **glossary**, which holds the project's domain language, and the **ADRs**, which hold the decisions a later reader would otherwise undo. An interview sharpens both as it runs and writes to either only on the user's yes. They are the only files a design phase writes outside `.crank/`, and each approved write is committed at once as its own docs commit, holding that file alone. An approved write left uncommitted mixes with another effort's edits in the same checkout and ends up staged inside an unrelated commit.
 
 ## Homes
 
@@ -45,7 +45,7 @@ _Avoid_: purchase, transaction
 
 ## ADRs
 
-When an answer settles a decision that passes all three tests, put its ADR to the user as a question: its title `ADR: <short title>`, its recommendation the file's path and its text as it would be written. It rides the next round that carries another question, or the readback's list of open decisions when no round follows. (per project decision: a glossary or ADR question never makes a round of its own, because all 15 such questions in two weeks were accepted unchanged and two rounds existed only to approve an ADR; the user's yes is still required, 2026-12-02.)
+When an answer settles a decision that passes all three tests, put its ADR to the user as a question: its title `ADR: <short title>`, its recommendation the file's path and its text as it would be written. It rides the next round that carries another question, or the readback's list of open decisions when no round follows. A glossary or ADR question never makes a round of its own, because a round that only approves a doc entry costs the user a turn; the user's yes is still required.
 
 1. **Hard to reverse**: changing it later costs real work.
 2. **Surprising without context**: a later reader of the code would wonder why it is this way.

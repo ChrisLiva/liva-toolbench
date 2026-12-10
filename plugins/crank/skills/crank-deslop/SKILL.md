@@ -51,7 +51,7 @@ Dispatch the finders. Hand each its brief, the file inventory or diff command, a
 Merge the rows yourself, since no finder saw another's altitude:
 
 - Read the lines every row cites and drop any row the code does not bear out.
-- Drop a row whose remedy reverses a recorded decision: a `(per project decision: …)` marker, an ADR, memory, a rule in the project's instruction files, or, over a diff, a decision or out-of-scope line in the plan or spec whose tasks wrote that diff. If the user or project uses other crank skills, you can look for a relevant plan or spec under `.crank/`.
+- Drop a row whose remedy reverses a recorded decision: a reason stated beside the code or prose the row would change, an ADR, memory, a rule in the project's instruction files, or, over a diff, a decision or out-of-scope line in the plan or spec whose tasks wrote that diff. If the user or project uses other crank skills, you can look for a relevant plan or spec under `.crank/`.
 - A slop or prose row inside code a structure move deletes anyway folds into that move.
 - Repeats of one slop shape fold into one row listing its sites.
 - A finder's closing line about a sibling's altitude is a lead, not a row, until you ground it in the code yourself.
@@ -82,7 +82,7 @@ Dropped lists every row you dropped and the reason, so the next pass over this s
 
 ### 4. Offer
 
-Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. A structure move large enough to be its own project is a row that names `/crank plan` as its hand-off instead. Ask no question. (per project decision: the offer writes the plan and prints the command instead of asking whether to apply all or a subset, because the human typed the plan command seconds after rejecting the apply question in two sessions, 4 of 5 plans went to `/crank-lite plan`, and in a third the agent tried to start the plan skill itself, was refused because that skill runs only when the user invokes it, and left the plan in a scratchpad that the next session re-verified row by row with three explorers, 2026-12-02.)
+Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. A structure move large enough to be its own project is a row that names `/crank plan` as its hand-off instead. Ask no question. The offer prints the command instead of asking whether to apply all or a subset, because the plan command is what the user runs next either way, and the plan skill runs only when the user invokes it.
 
 **Done when:** the plan file is written and the command is printed.
 

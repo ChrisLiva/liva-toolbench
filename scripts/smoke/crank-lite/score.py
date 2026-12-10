@@ -87,7 +87,7 @@ def score(run):
     written_at = next((i for i, tl in enumerate(tools) if artifact_name in tl and re.search(r"\[(Write|Edit)\]|cat >|tee ", tl)), len(turns))
     before = range(min(written_at + 1, len(turns)))
     pre_text = "\n".join(texts[i] for i in before)
-    # per project decision: an interview writes glossary entries and ADRs on the user's yes (DOMAIN-DOCS.md), so neither is a source change
+    # an interview writes glossary entries and ADRs on the user's yes (DOMAIN-DOCS.md), so neither is a source change
     status = [l for l in (run / "status.txt").read_text().splitlines() if l.strip() and not DOMAIN_DOC.search(l[3:])]
     s = {
         "turns": len(turns),

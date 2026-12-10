@@ -16,9 +16,9 @@ async function effortOf($: StateDollar, agentId: string) {
   return (await $.state.get({ ...EFFORT_OF_AGENT, id: agentId })).value
 }
 
-// Ids outside the claude-<family>-<major>-<minor> form show as written (per
-// project decision: no model table to keep in sync with the Python one in
-// tools/claude-effort/claude_effort.py).
+// Ids outside the claude-<family>-<major>-<minor> form show as written, so there is no
+// model table to keep in sync with the Python one in
+// tools/claude-effort/claude_effort.py.
 function modelName(model: string) {
   const [, family, major, minor] = MODEL_ID.exec(model) ?? []
 
@@ -136,8 +136,8 @@ export const register: Register = on => {
 
   // Claude Code's own tasks list has no render hook and draws the label fixed
   // at spawn, before the engine picks the effort, so the measured effort goes
-  // in this band (per project decision: no guessed effort stamped into the
-  // spawn's description). Its rows sit above the bands beneath it.
+  // in this band, with no guessed effort stamped into the
+  // spawn's description. Its rows sit above the bands beneath it.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
     const ids = await read($, background)

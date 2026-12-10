@@ -81,7 +81,7 @@ The distinction governs what an entry may buy:
 - A covered **survey fact** never suppresses a search. It narrows the re-search to the
   recorded scope, which is why absence entries must record the scope searched.
 
-(per project decision: every candidate design that let survey facts skip a dispatch shipped
+(every candidate design that let survey facts skip a dispatch shipped
 a path where a stale absence or superseded convention winner rode uncaught into the spec;
 this rule is the fix, do not relax it.)
 
@@ -94,8 +94,7 @@ becomes lookup.
 
 **Command entries.** Only a read-only or idempotent command re-verifies by replay. A
 state-mutating command (a migration, a destructive probe) re-verifies by reading the
-resulting state; mark such entries `verify by state` at record time. (per project decision:
-without this rule, a later phase's verify pass replays recorded migration SQL against live
+resulting state; mark such entries `verify by state` at record time. (without this rule, a later phase's verify pass replays recorded migration SQL against live
 data, a data-loss path the current pipeline structurally lacks.)
 
 **Precedence and reconciliation.** The phase artifact wins any conflict with a grounding
@@ -107,20 +106,20 @@ coordinator strikes or rewrites any entry the review contradicted before routing
 **Enforcement rides existing criteria.** Banking is a clause added to each phase's existing
 completion criterion (the facts are already enumerated there; only the landing slot is
 new), and execute's printed pre-flight callout gains one row
-(`Grounding: <path> | none — N entries seeded`). (per project decision: commit f8af914
+(`Grounding: <path> | none — N entries seeded`). (commit f8af914
 exists because an unchecked prose callout got skipped until it became a checkable step;
 free-floating "remember to append" sentences are dead text.)
 
 **Reviewers stay cold.** No adversarial brief in either pipeline receives grounding
 material in v1: not the spec/plan review briefs, not per-task, re-review, or final review,
 not lite's execute reviewer or lite-review's validator. Reviewer re-finding from zero is
-the pipeline's error correction for wrong grounding. (per project decision: every design
+the pipeline's error correction for wrong grounding. (every design
 that handed reviewers the file softened the adversarial pass exactly where the file is
 least trustworthy; the sanctioned revisit route, if eval evidence ever supports it, is the
 existing evidence-line idiom of PLAN.md:28 and PLAN-REVIEW-BRIEF.md:9, not a new rule.)
 
-**No SHA anchoring in v1.** Entries carry phase and date, not a git SHA. (per project
-decision: a path-scoped `git diff` freshness check is unsound for exactly the
+**No SHA anchoring in v1.** Entries carry phase and date, not a git SHA.
+(a path-scoped `git diff` freshness check is unsound for exactly the
 highest-value entries, absences and convention winners, whose truth flips when an
 unrecorded file appears; verify-then-trust plus effort-scoped lifetime covers v1. Revisit
 only if efforts routinely span weeks.)

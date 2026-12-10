@@ -1,6 +1,6 @@
 # Dispatch
 
-Send each task to one standard-tier implementer, the standard model the Pre-flight lines name, with this message. The message points at the plan and never pastes from it: the implementer reads its own task section, the Global Constraints, and the grounding there. (per project decision: a message that pasted each task's full text, constraints, and grounding kept one run's orchestrator near 208k tokens of context across 173 requests, while a run that pointed at the task passed 12 of 12 tasks, 2026-12-02.)
+Send each task to one standard-tier implementer, the standard model the Pre-flight lines name, with this message. The message points at the plan and never pastes from it: the implementer reads its own task section, the Global Constraints, and the grounding there. Pasted task text stays in the orchestrator's context for the rest of the run.
 
 ```
 Read <absolute path to this skill's IMPLEMENTER-BRIEF.md> and follow it.

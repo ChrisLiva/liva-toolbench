@@ -24,7 +24,7 @@ Precision over coverage. Each nit spends trust the real findings need.
 - **Not a linter.** A nit, anything a compiler, type-checker, formatter, or linter catches, or a matter of taste (naming preference, ordering, "consider maybe"), never ships.
 - **Bias toward deletion and consolidation, never past required behavior.** Collapsing parallel structures into one counts as deletion. The brief's [_Never cut required behavior_](REVIEW-BRIEF.md) section lists what required behavior covers.
 - **Read-only.** Never edit, stage, commit, or otherwise mutate the tree; fixes are a separate, approved step after the report.
-- **Subagents pull their own facts.** A dispatch carries pointers only: the brief's path, the BASE SHA, the diff command with any untracked-files list, and either the finder's lens or the validator's candidates (one, or a file's deletion candidates), each given as `file:line` and the claim as the finder worded it, with its class phrase, search command, and sites when the finder returned a class, and its `pre-existing` mark when it carries one. Never add the rubric's text, a rule file's path or text, your characterization of the diff, or a defense of a finding: each subagent reads the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` itself, as the brief's [_The repo's rules_](REVIEW-BRIEF.md) section tells it to. (per project decision: reviewers read `REVIEW.md` as it stood at BASE, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff, 2026-11-19.)
+- **Subagents pull their own facts.** A dispatch carries pointers only: the brief's path, the BASE SHA, the diff command with any untracked-files list, and either the finder's lens or the validator's candidates (one, or a file's deletion candidates), each given as `file:line` and the claim as the finder worded it, with its class phrase, search command, and sites when the finder returned a class, and its `pre-existing` mark when it carries one. Never add the rubric's text, a rule file's path or text, your characterization of the diff, or a defense of a finding: each subagent reads the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` itself, as the brief's [_The repo's rules_](REVIEW-BRIEF.md) section tells it to. Reviewers read `REVIEW.md` as it stood at BASE, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff.
 
 ## Flow
 
@@ -47,7 +47,7 @@ Spawn one standard-tier finder per lens, each with the pointers **Subagents pull
 
 - **Correctness and contract.** The brief's questions 1 and 3.
 - **Simplicity and deletion.** The brief's question 2 and the sections it points to.
-- **Security.** The brief's question 4. (per project decision: security is a fourth question with its own finder, in place of security findings filed under question 1, because a leaked secret or an unpinned fetch answers none of the first three questions and the attacker's read is a different pass from the contract read, 2026-11-19.)
+- **Security.** The brief's question 4. Security is a fourth question with its own finder, in place of security findings filed under question 1, because a leaked secret or an unpinned fetch answers none of the first three questions and the attacker's read is a different pass from the contract read.
 
 A focus in the argument, such as "especially simplicity", weights the lenses, but a focus never suppresses a high-confidence correctness finding or a confirmed security finding; only a skip in the repo's `REVIEW.md` does.
 
@@ -55,7 +55,7 @@ A focus in the argument, such as "especially simplicity", weights the lenses, bu
 
 ### 3. Validate
 
-Spawn standard-tier validators with the pointers **Subagents pull their own facts** lists. A correctness or security candidate gets one validator. Deletion candidates (question 2) are batched, one validator per file that holds them, handed every deletion candidate in that file, each with its own `file:line` and claim. Launch them in waves, each wave returning before the next starts, and write nothing between waves: no note on a hand-back, only the next wave. Each tries to **refute** each candidate it holds on the defaults in the brief's [_If you are a validator_](REVIEW-BRIEF.md) section, with a verdict apiece; only a code-grounded CONFIRMED survives. Only the sites a class candidate's validator confirms reach the report. (per project decision: deletion candidates are validated in batches by file and the coordinator stays silent between waves, because validators are small, 2 to 7 requests each, and the cost was the coordinator narrating each hand-back: 30 hand-backs became 20 coordinator requests and 2.5M cache-read tokens in one session, and coordinators had already batched 20 items into 14 validators with no visible loss, 2026-12-02.)
+Spawn standard-tier validators with the pointers **Subagents pull their own facts** lists. A correctness or security candidate gets one validator. Deletion candidates (question 2) are batched, one validator per file that holds them, handed every deletion candidate in that file, each with its own `file:line` and claim. Launch them in waves, each wave returning before the next starts, and write nothing between waves: no note on a hand-back, only the next wave. Each tries to **refute** each candidate it holds on the defaults in the brief's [_If you are a validator_](REVIEW-BRIEF.md) section, with a verdict apiece; only a code-grounded CONFIRMED survives. Only the sites a class candidate's validator confirms reach the report. Deletion candidates are validated in batches by file and the coordinator stays silent between waves, because a validator is small and the cost is the coordinator narrating each hand-back.
 
 **Done when:** every candidate carries a CONFIRMED or REFUTED verdict with its evidence, and every site a class candidate listed is confirmed or dropped.
 
@@ -102,7 +102,7 @@ Render the review in this shape. A finding a senior engineer would hold the merg
 - `<file:line>` — <why the validator killed it, or "already covered in PR thread">
 ```
 
-Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists. (per project decision: the hand-off names `/crank-lite plan`, because the user typed `/crank-lite plan` after 7 of 7 reviews, never the `/crank plan` the skill named, 2026-12-02.)
+Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists. It names `/crank-lite plan`, not this plugin's `/crank plan`, because that is the planner the user takes a review's findings to.
 
 **Done when:** the report is rendered in this shape and the handoff is offered.
 

@@ -49,7 +49,7 @@ Verification checks:
 - A count or probe reading records the task's starting reading (`read at task start` when an earlier task changes it) beside its target; equal readings are a **dead seam**. For a mechanical change, take the target from a run on a scratch copy; otherwise give the `Stop if:` band it must land in.
 - A check reads named tests or a gate passing, never a full-suite total.
 - Tests follow the spec's methodology, or with no spec, one **journey test** per workflow that passes the **rewrite test**, with no **redundant test**. An oracle's expected value comes from a source independent of the change, never the code under test or the code it replaces. No planned test pins a schema's, migration's, or config's shape or incidental prose.
-- A plan carries no merge, push, or release task: the execute run ships its reviewed work the way the loaded instruction file says. (per project decision: two plans merged before their whole-diff review ran and the review's fixes landed on main, 2026-12-02.)
+- A plan carries no merge, push, or release task: the execute run ships its reviewed work the way the loaded instruction file says. A merge task inside the plan runs before the whole-diff review, so the review's fixes would land after the merge.
 - A step the executor may not or cannot take (a production write, a destructive git command, a GUI gesture) is the user's: the task prints the exact command, and its check reads the result the user reports.
 - Confirm at its source each fact the interview never settled (a signature, a file a task edits, a count a check pins) and record it in Grounding. A fact you cannot confirm follows the `Stop if:` case below.
 
@@ -74,6 +74,6 @@ By case, when a task:
 
 ## Review
 
-Once `plan.md` is written, read [PLAN-REVIEW-BRIEF.md](PLAN-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief, the plan, the spec when one exists, and this skill's `VOCABULARY.md`. Dispatch it and land its findings per [SKILL.md](SKILL.md) → Review. (per project decision: a staged plan gets the same one reviewer as any other, because across 22 real plans three review shards and their merge took a median 30 minutes against 14 for one reviewer, and the executions that followed confirmed no fewer review findings on the sharded plans, 2026-11-20.)
+Once `plan.md` is written, read [PLAN-REVIEW-BRIEF.md](PLAN-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief, the plan, the spec when one exists, and this skill's `VOCABULARY.md`. Dispatch it and land its findings per [SKILL.md](SKILL.md) → Review. A staged plan gets the same one reviewer as any other, because splitting the review into shards and a merge takes longer and confirms no more findings.
 
 Next step: `/lite-execute .crank/<slug>/plan.md`, in this session or a fresh one; one run carries the plan through its last task. For a staged plan, add that the user may bound a run at any stage gate (`stop after Task <N>`), and a run that ends short is reviewed when the last stage lands.

@@ -2,8 +2,8 @@
 
 What the `model check` row says and what to do with its two findings. The row is context for
 test quality and never a grade: no `model-check` finding moves a letter, and test quality stays
-`not assessed` (per project decision: like property tests, a model is context plus an offer,
-and a letter for owning one would reward the file, not the guarantee, 2026-11-29). No analyzer
+`not assessed` (like property tests, a model is context plus an offer,
+and a letter for owning one would reward the file, not the guarantee). No analyzer
 sees a race, a lost update or a double charge; a TLA+ model of the lock, lease or retry
 protocol is the check that does, and TLC checks every interleaving the bounds allow.
 
@@ -54,7 +54,7 @@ every language also reads SQL, lease and heartbeat idioms.
 A project gets the offer when it has at least two strong hits and at least two distinct kinds,
 counted across all its languages. Comments and test files are skipped; a project with one
 mutex and nothing else gets no offer, and one with ten spawned threads and no lock gets none
-either. The C# table has no real hit behind it (per project decision: it ships unvalidated,
+either. The C# table has no real hit behind it (it ships unvalidated,
 checked on synthetic lines only), so read a C# offer with more suspicion than the others. Rust
 is not scanned: the inventory does not know it.
 
@@ -74,14 +74,14 @@ directories as tests; the flag does not make it a test's finding, so a violated 
 still gets its task.
 
 TLC runs on a temp copy of the model's directory holding only the regular `.tla` and `.cfg`
-files, one worker, 60 seconds (per project decision: the model check runs in the quick profile
+files, one worker, 60 seconds (the model check runs in the quick profile
 on a copy of only *.tla and *.cfg, because TLC v1.7.4 loads X.class from the model's directory
-and has no flag to stop it, 2026-11-29). A module the model extends from another directory is
+and has no flag to stop it). A module the model extends from another directory is
 absent from the copy, so that model reads `error`; the fix is a model whose modules sit beside
 it, and no override changes it.
 
-TLC is pinned at v1.7.4 and its jar is fetched once per scan into scratch (per project
-decision: TLC, the reference implementation, over everystate, 2026-11-29). With `--pr`, each
+TLC is pinned at v1.7.4 and its jar is fetched once per scan into scratch
+(TLC, the reference implementation, over everystate). With `--pr`, each
 side fetches its own.
 
 A project that owns a runnable model gets no offer, whatever its signals; when a runnable model

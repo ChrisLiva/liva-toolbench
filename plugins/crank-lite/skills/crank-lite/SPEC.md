@@ -52,6 +52,6 @@ Copy a `Prototype:` line the brainstorm brief recorded into the key technical de
 
 ## Review
 
-Once `spec.md` is written, read [SPEC-REVIEW-BRIEF.md](SPEC-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief and the spec, and nothing from the interview. Dispatch it and land its findings per [SKILL.md](SKILL.md) → Review. (per project decision: the spec gets one cold reviewer over five flags, because across the three three-lens crank spec reviews on record, crank-pilot, review-quality-gaps, and symbol-first-refs, those five and the flags folded into them were about 80% of the flags named, the four design-lens flags about an eighth, and placeholder language none, 2026-12-03.)
+Once `spec.md` is written, read [SPEC-REVIEW-BRIEF.md](SPEC-REVIEW-BRIEF.md) and dispatch one heavy-tier reviewer ([INTERVIEW.md](INTERVIEW.md) → Subagent tiers), handed the brief and the spec, and nothing from the interview. Dispatch it and land its findings per [SKILL.md](SKILL.md) → Review. The spec gets one cold reviewer over five flags, because those five cover most of what a multi-lens spec review names.
 
 Next step: continue to the plan phase ([PLAN.md](PLAN.md)) in this session, or in a fresh one: `/crank-lite plan .crank/<slug>/spec.md`.
