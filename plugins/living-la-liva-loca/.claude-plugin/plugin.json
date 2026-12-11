@@ -1,6 +1,6 @@
 {
   "name": "living-la-liva-loca",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "User-invoked orchestrator mode: the session routes every task to Haiku, Sonnet and Opus subagents on a ladder of model and effort rungs the user confirms at the start, and keeps its own context for the conversation. Claude Code only.",
   "author": { "name": "Chris" }
 }
