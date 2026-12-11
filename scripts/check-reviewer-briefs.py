@@ -18,17 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # The adversarial-reviewer and review-merge dispatch sites: brief files, plus the
-# crank-lite review skill that carries its reviewer instruction as dispatch prose,
-# and crank-execute's plan walk, a lookup-heavy dispatch held to the same batch rule.
+# crank-lite review skill that carries its reviewer instruction as dispatch prose.
 SITES = [
-    "plugins/crank/skills/crank/PLAN-REVIEW-BRIEF.md",
-    "plugins/crank/skills/crank/SPEC-REVIEW-BRIEF.md",
-    "plugins/crank/skills/crank/MERGE-BRIEF.md",
-    "plugins/crank/skills/crank-execute/PLAN-WALK-BRIEF.md",
-    "plugins/crank/skills/crank-execute/PER-TASK-REVIEW-BRIEF.md",
-    "plugins/crank/skills/crank-execute/FINAL-REVIEW-BRIEF.md",
-    "plugins/crank/skills/crank-execute/FINAL-MERGE-BRIEF.md",
-    "plugins/crank/skills/crank-execute/RE-REVIEW-BRIEF.md",
     "plugins/crank/skills/crank-review/REVIEW-BRIEF.md",
     "plugins/crank/skills/crank-deslop/SLOP-BRIEF.md",
     "plugins/crank/skills/crank-deslop/STRUCTURE-BRIEF.md",
@@ -47,35 +38,15 @@ BATCH_LITERALS = ["as one batch", "frontier"]
 
 # Each site that names what it reads names it in its own words.
 READ_LITERALS = {
-    "plugins/crank/skills/crank/PLAN-REVIEW-BRIEF.md": ["the plan's frame"],
-    "plugins/crank/skills/crank/SPEC-REVIEW-BRIEF.md": ["Read the spec at"],
-    "plugins/crank/skills/crank-execute/FINAL-REVIEW-BRIEF.md": ["read the spec in full"],
     "plugins/crank-lite/skills/crank-lite/PLAN-REVIEW-BRIEF.md": ["Read the plan in full"],
     "plugins/crank-lite/skills/crank-lite/SPEC-REVIEW-BRIEF.md": ["Read the spec in full"],
 }
 
 # The sites whose agent edits the artifact under review land its findings through one uniqueness-asserting edit script.
-APPLY_LITERALS = {
-    "plugins/crank/skills/crank/PLAN-REVIEW-BRIEF.md": ["plan-review-edits.py", "MISS", "refuted"],
-    "plugins/crank/skills/crank/MERGE-BRIEF.md": ["spec-review-edits.py", "MISS", "refuted"],
-}
+APPLY_LITERALS = {}
 
 # Flags a site's reviewer must carry, each named in that site's own words.
 FLAG_LITERALS = {
-    "plugins/crank/skills/crank/PLAN-REVIEW-BRIEF.md": [
-        "unprobed oracle",
-        "self-invalidating citation",
-        "unclaimed file",
-        "hollow stage gate",
-        "unpinned requirement",
-        "unreferenced prototype",
-    ],
-    "plugins/crank/skills/crank/SPEC-REVIEW-BRIEF.md": ["internal contradiction"],
-    "plugins/crank/skills/crank/MERGE-BRIEF.md": ["style preference", "decision:"],
-    "plugins/crank/skills/crank-execute/PER-TASK-REVIEW-BRIEF.md": ["unpinned", "repeatable mistake", "`## Code language`", "begins `pre-existing:`", "git show <BASE>:<path>"],
-    "plugins/crank/skills/crank-execute/FINAL-REVIEW-BRIEF.md": ["prose the diff falsified", "repeatable mistake", "`## Code language`", "begins `pre-existing:`", "as an attacker would", "git show <BASE>:<path>"],
-    "plugins/crank/skills/crank-execute/FINAL-MERGE-BRIEF.md": ["Plan decision:", "style preference", "one class search finds both", "`pre-existing:` Note"],
-    "plugins/crank/skills/crank-execute/RE-REVIEW-BRIEF.md": ["shows no instance left", "Read none of the repo's rule files"],
     "plugins/crank/skills/crank-review/REVIEW-BRIEF.md": ["made untrue", "repeatable mistake", "`## Code language`", "guards the symptom", "the word `pre-existing`", "What can an attacker make it do?", "as an attacker would", "git show <BASE>:<path>"],
     "plugins/crank/skills/crank-deslop/SLOP-BRIEF.md": ["reflexive guard", "type-silencing cast"],
     "plugins/crank/skills/crank-deslop/STRUCTURE-BRIEF.md": ["code-judo", "spaghetti growth", "deletion test"],
@@ -117,26 +88,10 @@ FLAG_LITERALS = {
 # the site vocabulary and preprocessing rules below do not reach them.
 # A leading newline pins a literal to column zero.
 PRESENCE_LITERALS = {
-    "plugins/crank/skills/crank-execute/SKILL.md": [
-        "**Promote it.**",
-        "- **Promoted** —",
-        "Standing defect rules",
-        "**Stage gate.**",
-        "plan-walk-<stage>.md",
-        "](PLAN-WALK-BRIEF.md)",
-        "\nBound: <Task <N>, the plan's last",
-        "final-merge-rubric.md",
-        "two or more stages",
-        "a Note that begins `pre-existing:`",
-        "The third round of surviving findings ends the task's loop",
-        "a rule file's path or text",
-        "the rule that prevents it",
-    ],
-    "plugins/crank/skills/crank-execute/IMPLEMENTER-BRIEF.md": ["## Standing defect rules", "reported under Observations as `pinned:"],
     "plugins/crank-lite/skills/lite-execute/SKILL.md": ["outlives the effort", "\nBound: <Task <N>, the plan's last", "`Prototype:` slot", "whatever the plan's stage count", "Record each `PRE-EXISTING` finding", "a rule file's path or text", "the rule that prevents it"],
     "plugins/crank-lite/skills/lite-execute/DISPATCH.md": ["\nPrototype: <"],
     # the class search and the security list have one home, which every review brief cites
-    "plugins/crank/skills/crank/VOCABULARY.md": [
+    "plugins/crank/skills/crank-review/VOCABULARY.md": [
         "## Code language",
         "repeatable mistake",
         "every writer to that destination",
@@ -144,15 +99,9 @@ PRESENCE_LITERALS = {
         "work superlinear in the size of outside input",
         "No security finding:",
     ],
-    "plugins/crank/skills/crank/PLAN.md": ["long plan", "A requirement is a Behavior line", "](PROTOTYPE.md)", "whatever the plan's stage count", "](PILOT.md)"],
-    "plugins/crank/skills/crank/SKILL.md": ["](MERGE-BRIEF.md)", "whatever the plan's stage count", "](PILOT.md)"],
-    "plugins/crank/skills/crank/PLAN-TEMPLATE.md": ["\nPrototype: <"],
-    "plugins/crank/skills/crank/SPEC.md": ["Cite what you assert", "](PROTOTYPE.md)", "](PILOT.md)"],
     "plugins/crank-lite/skills/crank-lite/PLAN.md": ["long plan", "](PROTOTYPE.md)", "](PLAN-REVIEW-BRIEF.md)", "one heavy-tier reviewer", "](PILOT.md)"],
     "plugins/crank-lite/skills/crank-lite/SKILL.md": ["](PILOT.md)", "Land each finding the reviewer returns"],
-    "plugins/crank/skills/crank/BRAINSTORM.md": ["](PROTOTYPE.md)", "](PILOT.md)"],
     # each plugin's interview protocol is the one hook that makes a phase keep the glossary and ADRs
-    "plugins/crank/skills/crank/GRILLING.md": ["](DOMAIN-DOCS.md)"],
     "plugins/crank-lite/skills/crank-lite/INTERVIEW.md": ["](DOMAIN-DOCS.md)"],
     "plugins/crank-lite/skills/crank-lite/SPEC.md": [
         "](PROTOTYPE.md)",
@@ -170,9 +119,7 @@ PRESENCE_LITERALS = {
         "   - trust boundary (who may call, what is validated, which access checks ownership).\n",
     ],
     "plugins/crank-lite/skills/crank-lite/BRAINSTORM.md": ["](PROTOTYPE.md)", "](PILOT.md)"],
-    "plugins/crank/skills/crank/PROTOTYPE.md": ["until the plan's execution finishes", "](PILOT.md)"],
     "plugins/crank-lite/skills/crank-lite/PROTOTYPE.md": ["until the plan's execution finishes", "](PILOT.md)"],
-    "plugins/crank/skills/crank/ARTIFACT-HOME.md": ["until the plan's execution finishes"],
     # crank-health's steps run its bundled scanner; a rewrite that drops a command strands the script
     "plugins/crank/skills/crank-health/SKILL.md": [
         "<this skill's directory>/scripts/health.py",
@@ -197,14 +144,13 @@ HARNESS_PATTERNS = [
 # Reference files copied by hand into every skill that needs them, per
 # CLAUDE.md -> Cross-harness plugins: name -> the directory holding the canonical.
 CANONICAL = {
-    "SUBAGENT-TIERS": "plugins/crank/skills/crank",
-    "VOCABULARY": "plugins/crank/skills/crank",
-    "GRILLING": "plugins/crank/skills/crank",
-    "DOMAIN-DOCS": "plugins/crank/skills/crank",
-    "READBACK": "plugins/crank/skills/crank",
-    "PILOT": "plugins/crank/skills/crank",
-    "ARTIFACT-HOME": "plugins/crank/skills/crank",
-    "STAGES": "plugins/crank/skills/crank",
+    "SUBAGENT-TIERS": "plugins/crank/skills/crank-review",
+    "VOCABULARY": "plugins/crank/skills/crank-review",
+    "DOMAIN-DOCS": "plugins/crank-lite/skills/crank-lite",
+    "READBACK": "plugins/crank-lite/skills/crank-lite",
+    "PILOT": "plugins/crank-lite/skills/crank-lite",
+    "ARTIFACT-HOME": "plugins/crank-lite/skills/crank-lite",
+    "STAGES": "plugins/crank-lite/skills/crank-lite",
     "TEST-PRUNE": "plugins/crank/skills/crank-test-prune",
     "INTERVIEW": "plugins/crank-lite/skills/crank-lite",
 }

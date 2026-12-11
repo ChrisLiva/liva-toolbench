@@ -1,6 +1,6 @@
 {
   "name": "crank-lite",
-  "version": "1.70.1",
+  "version": "2.0.0",
   "description": "Lightweight brainstorming, spec, planning, and execution skills for shaping work before shipping it.",
   "keywords": ["crank", "lite", "brainstorm", "spec", "plan", "execute"],
   "skills": "./skills/",
@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "Crank Lite",
     "shortDescription": "Lightweight workflow skills for shaping and shipping code.",
-    "longDescription": "Crank Lite bundles focused brainstorming, spec, planning, and execution skills for moving from rough idea to implemented work with less ceremony than the full Crank pipeline.",
+    "longDescription": "Crank Lite bundles focused brainstorming, spec, planning, and execution skills for moving from rough idea to implemented work.",
     "developerName": "Chris Liva",
     "category": "tools",
     "capabilities": ["Skills", "Code"],

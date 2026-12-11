@@ -102,7 +102,7 @@ Render the review in this shape. A finding a senior engineer would hold the merg
 - `<file:line>` — <why the validator killed it, or "already covered in PR thread">
 ```
 
-Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists. It names `/crank-lite plan`, not this plugin's `/crank plan`, because that is the planner the user takes a review's findings to.
+Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists.
 
 **Done when:** the report is rendered in this shape and the handoff is offered.
 

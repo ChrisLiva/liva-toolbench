@@ -1,7 +1,7 @@
 {
   "name": "crank",
-  "description": "Design-first development pipeline behind one routing front door: brainstorm → spec → plan → execute, taking an idea from sketch to shipped code",
-  "version": "10.10.3",
+  "description": "Quality skills for work in flight and standing code: review a diff, deslop a branch, refine a spec or plan, grade a repo's health, and prune its tests",
+  "version": "11.0.0",
   "author": {
     "name": "Chris Liva",
     "email": "chrislliva@gmail.com"

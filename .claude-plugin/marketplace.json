@@ -10,8 +10,8 @@
     {
       "name": "crank",
       "source": "./plugins/crank",
-      "description": "Design-first development pipeline behind one routing front door: brainstorm → spec → plan → execute, taking an idea from sketch to shipped code",
-      "version": "10.10.3",
+      "description": "Quality skills for work in flight and standing code: review a diff, deslop a branch, refine a spec or plan, grade a repo's health, and prune its tests",
+      "version": "11.0.0",
       "category": "tools",
       "tags": ["crank", "code", "agent"]
     },
@@ -19,7 +19,7 @@
       "name": "crank-lite",
       "source": "./plugins/crank-lite",
       "description": "Lightweight brainstorming, spec, planning, and execution skills for shaping work before shipping it.",
-      "version": "1.70.1",
+      "version": "2.0.0",
       "category": "tools",
       "tags": ["crank", "lite", "brainstorm", "spec", "plan", "execute"]
     },
@@ -38,14 +38,6 @@
       "version": "0.2.0",
       "category": "tools",
       "tags": ["wizard", "tui", "bubbletea", "charm", "go", "cross-platform"]
-    },
-    {
-      "name": "effective-html",
-      "source": "./plugins/effective-html",
-      "description": "User-summoned skill that nudges the coding agent to produce single-file HTML communication artifacts (reviews, reports, explainers, throwaway editors) instead of wall-of-markdown — distilled from anthropics/html-effectiveness.",
-      "version": "0.5.1",
-      "category": "tools",
-      "tags": ["html", "communication", "artifact", "single-file", "anthropic"]
     },
     {
       "name": "agent-effort",
