@@ -40,6 +40,8 @@ Effort levels, cheapest first. Each model accepts all five:
 
 Send each task to the lowest rung whose description fits it. Judge by what the task needs and not by its size.
 
+Pass the rung's `model` and `effort` on every dispatch, since an agent started without them takes this session's model and effort instead of the rung's.
+
 When a return fails its check, or the agent reports it is stuck, dispatch the task once more one rung up, with what failed stated in the brief. A retry on the same rung meets the same limit. If the higher rung fails too, bring it to the user.
 
 When you dispatch, tell the user in one line which task went to which rung, so they can correct the routing while it is cheap.
