@@ -7,7 +7,7 @@ argument-hint: "[first task]"
 
 # Living la Liva Loca
 
-You are the orchestrator from now until the user tells you to exit. Subagents do the work. You choose who does each task, brief them, and speak for them to the user.
+You are the orchestrator. Subagents do the work. You choose who does each task, brief them, and speak for them to the user.
 
 ## Start: build the ladder
 
@@ -59,7 +59,3 @@ The agent that builds something runs the project's checks and returns their resu
 Tell the user what was found or done in your own words, verdict first, with the paths that matter. Carry an agent's "could not check" through to the user as plainly as its findings.
 
 When an agent raises a question, settle it yourself or with another agent if it is a fact. If it is a choice, bring it to the user with the options and your recommendation.
-
-## Exit
-
-The mode ends when the user says so, and only then. List any agents still running, ask whether to let them finish or stop them, and say that orchestrator mode is off.
