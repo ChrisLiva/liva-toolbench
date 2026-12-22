@@ -12,4 +12,4 @@ Harness fallbacks:
 
 ## Dispatch or main thread
 
-Do a one-symbol lookup in a known file yourself. Dispatch anything wider, such as a pattern sweep, a version check, a library comparison, or an off-plan investigation. Dispatch runs independent investigations in parallel; main-thread reading keeps the conversation's nuance but fills your context with source you won't reread.
+Do the work yourself when a handful of searches or reads settles it. Dispatch what is both independent and sizeable, such as a sweep across many files or a library comparison, and send independent dispatches together so they run in parallel. Main-thread reading keeps the conversation's nuance but fills your context with source you won't reread.

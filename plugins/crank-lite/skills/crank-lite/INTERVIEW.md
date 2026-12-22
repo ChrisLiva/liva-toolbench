@@ -14,7 +14,7 @@ When the phase's incoming artifact states no destination, meaning the problem an
 
 - **Starts when:** the phase file reaches its first question round.
 - **Each pass** is one round, and the user receives one grounded round per turn:
-  1. **Look up.** **Facts are yours; decisions are the user's.** If a *fact* can be found in the codebase or docs, dispatch a standard-tier subagent (Subagent tiers) rather than asking, and send the round's lookups as one parallel batch.
+  1. **Look up.** **Facts are yours; decisions are the user's.** If a *fact* can be found in the codebase or docs, find it rather than asking: yourself when a handful of searches or reads settles it, by standard-tier subagent (Subagent tiers) when it takes a sweep. Send the round's dispatches as one parallel batch.
   2. **Wait on the lookup batch.** The batch is a **blocking call**: wait on it with the harness's blocking wait, or end your turn at it when the harness resumes you with a completion notification; a wait that times out is no return, so wait again.
   3. **Fold in.** Compose the round only after every lookup has returned, each finding folded into the recommendation it informs, some questions retired outright by what came back. A finding that carries an anchor or a command's output is also banked as an entry in the artifact's Grounding section ([ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding); having evidence is the trigger, not a forecast of downstream reliance.
   4. **Ask the frontier** in plain chat prose, since prose shows your reasoning and the trade-off and leaves room for follow-up. A question that depends on one still open in this round waits for a later round.
