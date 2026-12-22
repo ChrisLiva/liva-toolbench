@@ -1,6 +1,6 @@
 ---
 name: crank-wizard
-description: Generate a cross-platform TUI wizard — a committed Go program (Bubble Tea) that walks a human through the steps only they can perform, with automated checks gating the flow.
+description: Generate a cross-platform TUI wizard — a committed Go program (Bubble Tea) that walks a human through the steps only they can perform, with automated checks gating the flow. Use when provisioning infrastructure, capturing credentials or CI secrets, walking a third-party dashboard, or running a one-off cutover. Not for steps the agent can run itself.
 argument-hint: "[the procedure the wizard walks through]"
 ---
 
