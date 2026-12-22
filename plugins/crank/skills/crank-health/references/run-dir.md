@@ -83,7 +83,7 @@ Messages are one line and never quote a secret. Source excerpts are not copied.
 ## Ruling on findings
 
 ```sh
-health.py verdict <run-dir> --dropped "<reason>"  <filters>   # a false positive, a fixture, generated code
+health.py verdict <run-dir> --dropped "<reason>"  <filters>   # a false positive, a load-bearing fixture
 health.py verdict <run-dir> --advisory "<reason>" <filters>   # real, and not this repo's to count
 health.py verdict <run-dir> --graded              <filters>   # promote: a devDependency that ships
 ```

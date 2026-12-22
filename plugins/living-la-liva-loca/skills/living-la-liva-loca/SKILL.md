@@ -1,6 +1,6 @@
 ---
 name: living-la-liva-loca
-description: Orchestrator mode. Haiku, Sonnet and Opus subagents do every task on a ladder of model and effort rungs you confirm at the start, until you say exit.
+description: Orchestrator mode. Haiku, Sonnet and Opus subagents do every task on a ladder of model and effort rungs you confirm at the start.
 disable-model-invocation: true
 argument-hint: "[first task]"
 ---

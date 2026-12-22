@@ -9,7 +9,7 @@ Read-only: do NOT edit, checkout, reset, stash, commit, or otherwise mutate the 
 
 Ground every row in prose you read beside the code it describes; a remedy changes what the reader is told, never what the program does.
 
-A comment or docstring is load-bearing, however it is phrased, when it carries a *why* or a constraint the code cannot state. Everything else is a cut. Read every comment and docstring the scope holds and judge it sentence by sentence: keep the sentence a reader could not recover from the code beside it, cut the rest. Over agent-written code, that is most of them, so expect delete and trim rows by the dozen, not a handful.
+A comment or docstring is load-bearing, however it is phrased, when it carries a *why* or a constraint the code cannot state. Everything else is a cut. Read every comment and docstring the scope holds and judge it sentence by sentence: keep the sentence a reader could not recover from the code beside it, cut the rest. Over agent-written code, that is most of them, so a long list of delete and trim rows is an ordinary result here, and its length is no reason to hold one back.
 
 Rewording a load-bearing comment is taste, not an opportunity, and so are punctuation and comment style. Length is not taste: one point spread over five sentences is a trim row however well each sentence reads.
 

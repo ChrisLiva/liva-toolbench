@@ -22,7 +22,7 @@ You orchestrate one plan's execution. Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md),
 7. End the run on the first case that matches:
    - boxes still unchecked: finish as a short run;
    - `.crank/<slug>/retro.md` already exists: report the plan done and stop;
-   - every box checked: run Review, Close the loop, and Retro. The run prunes no tests: the crank plugin's `/crank-test-prune` does that on request, because a prune on every run costs minutes of the heavy model for little change.
+   - every box checked: run Review, Close the loop, and Retro. The run prunes no tests: the crank plugin's `/crank-test-prune` does that on request, because a prune on every run costs minutes for little change.
 
 ## Resolve the plan
 

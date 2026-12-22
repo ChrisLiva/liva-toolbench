@@ -49,7 +49,7 @@ Then strike or rewrite any Grounding entry a landed edit contradicts ([ARTIFACT-
 
 Every phase ends in this order:
 
-1. **Write the artifact** when the interview's frontier is empty (the spec and plan phases then review it per Review below). Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md) first when this is the effort's first artifact, when `.crank/<slug>/` already holds a different effort, or outside a git repo; a later artifact writes straight into its existing `.crank/<slug>/`. Either way, create a missing `.crank/` with a `.gitignore` containing `*`, and tell the user the path once.
+1. **Write the artifact** when the interview's frontier is empty (the spec and plan phases then review it per Review above). Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md) first when this is the effort's first artifact, when `.crank/<slug>/` already holds a different effort, or outside a git repo; a later artifact writes straight into its existing `.crank/<slug>/`. Either way, create a missing `.crank/` with a `.gitignore` containing `*`, and tell the user the path once.
 2. **Read it back** per [READBACK.md](READBACK.md), ending on step 3's hand-off. In interactive mode, send the readback to the page per [PILOT.md](PILOT.md).
 3. **Hand off** as the readback message's last lines: the phase file's next-step line, then one sentence saying the artifact can be copied elsewhere, printed inline, or deleted on request. After a long or compacted session, recommend a fresh session invoked with the artifact. In interactive mode, finish the hand-off per [PILOT.md](PILOT.md) → Hand-off.
 4. **Stop.** Load the next phase file only on an explicit "continue". A phase loaded on "continue" keeps the interactive mode the phase before it ran in.

@@ -82,7 +82,7 @@ Dropped lists every row you dropped and the reason, so the next pass over this s
 
 ### 4. Offer
 
-Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. A structure move large enough to be its own project is a row that names `/crank plan` as its hand-off instead. Ask no question. The offer prints the command instead of asking whether to apply all or a subset, because the plan command is what the user runs next either way, and the plan skill runs only when the user invokes it.
+Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. A structure move large enough to be its own project is a row that names its own `/crank-lite plan` run as its hand-off instead. Ask no question. The offer prints the command instead of asking whether to apply all or a subset, because the plan command is what the user runs next either way, and the plan skill runs only when the user invokes it.
 
 **Done when:** the plan file is written and the command is printed.
 

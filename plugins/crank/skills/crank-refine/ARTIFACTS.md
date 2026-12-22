@@ -24,7 +24,7 @@ A spec or plan in none of these shapes, such as a hand-written design doc or one
 
 ## Outside every row
 
-- **Verdicts.** A `Prototype:` line records the variant the user picked and what they left out of it. A reason the artifact states beside a choice and a repo ADR record a tradeoff the user settled. No row reverses one.
+- **Verdicts.** A `Prototype:` line records the variant the user picked and what they left out of it. A repo ADR records a tradeoff the user settled. No row reverses either.
 - **A plan's spec.** Over a plan, the spec is settled, its decisions included. A simpler design the spec ruled out is a closing line naming the spec section. The one opening is a reuse row whose replacement the spec never cites.
 - **Global Constraints.** A plan copies them verbatim from its spec, and a row changes one only by changing the spec. A constraint the spec never states is the plan's own, and open to a row.
 - **Out of scope.** Cuts already made. A design piece that builds something listed there is a scope row.
@@ -43,8 +43,8 @@ A spec or plan in none of these shapes, such as a hand-written design doc or one
 
 | Shape | Next |
 | --- | --- |
-| crank spec | `/crank plan <spec path>` |
-| crank plan | `/crank-execute <plan path>` |
+| crank spec | `/crank-lite plan <spec path>` |
+| crank plan | `/lite-execute <plan path>` |
 | crank-lite spec | `/crank-lite plan <spec path>` |
 | crank-lite plan | `/lite-execute <plan path>` |
 
