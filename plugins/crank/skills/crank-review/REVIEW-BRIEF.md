@@ -7,7 +7,7 @@ Read-only: do NOT checkout, reset, stash, commit, or otherwise mutate the workin
 
 ## The bar
 
-Report only what a senior engineer would hold the merge for, and only what you can ground in the code. High conviction over coverage: a handful of real findings, never a long list of nits. A nit is not a finding: anything a compiler, type-checker, linter, or formatter already catches, or a matter of taste (naming, ordering, "consider maybe"). When you can't tell whether something is a real problem, it isn't one. Look past "maybe rename this" when the real issue is structural, and past a cleaner version of the same messy idea when a simpler idea is in reach.
+The report carries only what a senior engineer would hold the merge for, and only what is grounded in the code. High conviction over coverage: a handful of real findings, never a long list of nits. A nit is not a finding: anything a compiler, type-checker, linter, or formatter already catches, or a matter of taste (naming, ordering, "consider maybe"). Look past "maybe rename this" when the real issue is structural, and past a cleaner version of the same messy idea when a simpler idea is in reach.
 
 ## The repo's rules
 
@@ -64,7 +64,7 @@ A **pre-existing** defect sits on lines the diff neither added nor changed and i
 
 ## If you are a finder
 
-Apply the rubric across the whole diff, or the single lens the dispatch names. Return only a list of candidate findings, each with `file:line`, the claim in one sentence, which of the four questions it answers, why it matters, and the smallest fix. A class finding also carries its class phrase, its search command, and every site. A pre-existing candidate carries the word `pre-existing` beside its question tag. If the diff is clean, return an empty list; never manufacture findings to fill it.
+Apply the rubric across the whole diff, or the single lens the dispatch names. Return only a list of candidate findings, each with `file:line`, the claim in one sentence, which of the four questions it answers, why it matters, and the smallest fix. A class finding also carries its class phrase, its search command, and every site. A pre-existing candidate carries the word `pre-existing` beside its question tag. Return every candidate you can ground in the code, including one you are unsure holds or think is minor, and say how sure you are of each: a separate validator tries to refute it, so a doubt is a reason to say so and not to leave the candidate out. A nit still stays out. If the diff is clean, return an empty list; never manufacture findings to fill it.
 
 **Done when:** every hunk of the diff, and every untracked file with it, has been read through your lens, each of the repo's rule files has been read at BASE or found absent there, and each candidate with a searchable cause has had its search run, with every hit a listed site or read and left out.
 
