@@ -11,7 +11,7 @@
       "name": "crank",
       "source": "./plugins/crank",
       "description": "Quality skills for work in flight and standing code: review a diff, deslop a branch, refine a spec or plan, grade a repo's health, and prune its tests",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "category": "tools",
       "tags": ["crank", "code", "agent"]
     },
@@ -19,7 +19,7 @@
       "name": "crank-lite",
       "source": "./plugins/crank-lite",
       "description": "Lightweight brainstorming, spec, planning, and execution skills for shaping work before shipping it.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "tools",
       "tags": ["crank", "lite", "brainstorm", "spec", "plan", "execute"]
     },
@@ -35,7 +35,7 @@
       "name": "crank-wizard",
       "source": "./plugins/crank-wizard",
       "description": "Generates committed, cross-platform TUI wizards (Go + Bubble Tea) that walk a human through the steps only they can perform — brief up-front grilling, an immutable runtime, macOS and Windows builds verified.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "tools",
       "tags": ["wizard", "tui", "bubbletea", "charm", "go", "cross-platform"]
     },
@@ -59,7 +59,7 @@
       "name": "living-la-liva-loca",
       "source": "./plugins/living-la-liva-loca",
       "description": "User-invoked orchestrator mode: the session routes every task to Haiku, Sonnet and Opus subagents on a ladder of model and effort rungs the user confirms at the start, and keeps its own context for the conversation. Claude Code only.",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "category": "tools",
       "tags": ["orchestrator", "subagent", "model", "effort"]
     }
