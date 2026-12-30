@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Micro Execute
 
-Carry one plan to shipped code. Run it **solo**: you build each task, check it, and commit it, and one reviewer reads the whole diff. A plan of more than five tasks goes to implementers instead, one fresh subagent per task, and you check and commit what each returns.
+Carry one plan to shipped code. Run a plan of up to five tasks, counting the done ones, **solo**. A longer plan goes to implementers, one fresh subagent per task.
 
 The plan is the path given, or the one `.crank/*/plan.md` with tasks still open. A task whose heading carries a commit SHA is done.
 
@@ -17,7 +17,7 @@ Before the first task, keep the list of files `git status` already shows as chan
 
 For each open task, in order:
 
-1. **Build.** Solo, you are the implementer: follow [IMPLEMENT.md](IMPLEMENT.md) for this task and keep the return it asks for. In a plan of more than five tasks, counting the done ones, dispatch one fresh standard-tier implementer with this message instead, and wait for its return:
+1. **Build.** Solo, follow [IMPLEMENT.md](IMPLEMENT.md) for this task and keep the return it asks for. Otherwise dispatch a standard-tier implementer with this message, and wait for its return:
 
    ```
    Read <absolute path to this skill's IMPLEMENT.md> and follow it.
@@ -25,7 +25,7 @@ For each open task, in order:
    Task: <N>
    ```
 
-2. **Check.** Run the task's check yourself and read its output. When the return's `Red:` shows no failure seen before the change, break the task's behavior by hand, watch the check go red, and reverse your edit. A red check goes back to the implementer with that output. After a second red, name the cause yourself, quoting the output line that shows it, before anyone tries a third fix.
+2. **Check.** Run the task's check yourself and read its output, leaving a dispatched task's diff to the reviewer. When the return's `Red:` shows no failure seen before the change, break the task's behavior by hand, watch the check go red, and reverse your edit. A red check goes back to the implementer with that output. After a second red, name the cause yourself, quoting the output line that shows it, before anyone tries a third fix.
 3. **Commit** the files the task changed, by path. Ask before committing a file on the pre-run list.
 4. **Mark** the task's heading in the plan with the commit SHA.
 
@@ -36,7 +36,7 @@ Done when every task heading carries its SHA.
 ## 2. Review
 
 1. Run every `Gates:` command and fix what this run broke.
-2. Walk the plan's Coverage table. For each row, break its `fails when` behavior by hand, watch the check go red, reverse your edit, and watch it go green. A check that stays green proves nothing: change the check until that break turns it red, and commit it. A row no check can turn red goes to the user as a decision. The walk is done when every row has gone red.
+2. Walk the plan's Coverage table. For each row whose check you have not yet watched fail on exactly its `fails when` break, make that break by hand, watch the check go red, and reverse your edit. Change a check that stays green until that break turns it red, and commit it. A row no check can turn red goes to the user as a decision.
 3. Once the gates are green, the walk is done, and `git status` shows the tree as the walk found it, dispatch one **cold** reviewer, a fresh heavy-tier subagent, with this message and nothing else, and wait for its return:
 
    ```

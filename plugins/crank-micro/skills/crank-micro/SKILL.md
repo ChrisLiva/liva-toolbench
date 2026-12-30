@@ -21,7 +21,7 @@ Interview the user relentlessly, as deep as the ask needs: its shape while that 
 2. **Comprehensive**: <the wider problem this ask is one case of, which you would survey before the first design question>
 ```
 
-Have the user confirm the destination and pick the reach, which stays open until they name one. Every later question orients to both.
+Recommend neither. Wait for the user to confirm the destination and name a reach. Every later question orients to both.
 
 On **comprehensive**, the first round opens on the approach. Sweep the code for the wider problem and everything it touches, then ask Q1 as two or three **approaches**, each optimizing for a different thing, each with the "done" it reaches and what it costs. The approach the user picks becomes the destination. From Q1 on, each ➡️ is the answer that serves the destination most fully.
 
@@ -42,12 +42,14 @@ Then work the frontier in **rounds**, one round per turn:
 Use the repo's glossary terms and respect its ADRs. Suggest, as a numbered question in its round:
 
 - a **prototype**, when the question is how something should look, behave, or read. On a yes, follow [PROTOTYPE.md](PROTOTYPE.md).
-- a **glossary entry**, when a word the user uses conflicts with the glossary or the code, or carries two meanings. The question shows the entry, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
-- an **ADR**, when an answer is hard to reverse, surprising without context, and a real trade-off. The question shows the ADR, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
+- a **glossary entry**, when a word the user uses conflicts with the glossary or the code, or carries two meanings.
+- an **ADR**, when an answer is hard to reverse, surprising without context, and a real trade-off.
+
+For either of the last two, the question shows the text, shaped by [DOMAIN.md](DOMAIN.md), and a yes writes it.
 
 The last round carries the **failure catalogue**, walked against the design: absence, permissions, staleness, destruction, limits, interruption (concurrency, retry, a crash midway), trust boundary. It shows one line per item, each ending as a fact with its source, a numbered question, or an acceptance criterion.
 
-Done when the frontier is empty: every branch visited, nothing silently assumed. A hedge is an open question, so it stays on the frontier.
+Done when the frontier is empty and nothing is silently assumed. A hedge is an open question.
 
 ## 2. Plan
 
@@ -88,9 +90,9 @@ Numbered. Each is observable from outside the code.
 
 </plan-template>
 
-Tasks are **tracer bullets**: each a thin vertical slice through every layer it touches, verifiable on its own, with any prefactoring first. Write each for the **weakest executor**, an agent that starts cold with that one task's text and the repo: state the behavior and each decision the code cannot tell it, and leave the code to it.
+Tasks are **tracer bullets**: each a thin vertical slice through every layer it touches, verifiable on its own, with any prefactoring first. Write each for the **weakest executor**, an agent that starts cold with that one task's text and the repo: state the behavior and each decision the code cannot tell it, and leave the code and its comments to it.
 
-Coverage holds one row per acceptance criterion. `fails when` names the behavior whose removal turns that check red.
+`fails when` names the behavior whose removal turns that check red. Run each check's command on today's code and read what it prints.
 
 A decision you meet while writing reopens the interview: ask it as a round, and write on once it is answered.
 
@@ -105,7 +107,7 @@ Dispatch one **cold** reviewer: a fresh heavy-tier subagent, handed [PLAN-REVIEW
 Read the plan back in one message, as items the user could strike or amend:
 
 1. what the review changed, and each decision it left;
-2. the decisions, criteria, and tasks, one line each;
+2. any decision the user has not settled, and the tasks, one line each;
 3. the next step: `/micro-execute .crank/<slug>/plan.md`, in a fresh session.
 
 A reply with changes lands in the plan everywhere it states the item, then the readback's ending repeats.

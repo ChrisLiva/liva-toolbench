@@ -1,6 +1,6 @@
 # Domain docs
 
-The glossary and the ADRs are tracked files that outlive the plan. Each write follows the user's yes to the question that proposed it, and the question shows the text as it would be written.
+The glossary and the ADRs are tracked files that outlive the plan.
 
 ## Glossary
 

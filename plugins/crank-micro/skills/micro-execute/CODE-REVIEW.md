@@ -24,6 +24,6 @@ Return only the findings your evidence confirms, each with:
 1. its evidence: the path, the symbol, and the line or command output that proves it;
 2. every site as `file:line`, and for a class the search command that lists them;
 3. the mark `pre-existing` when the defect sits wholly on lines the diff did not touch and shares no class with one the diff added;
-4. the mark `decision` when its fix would change what the plan promises.
+4. the mark `decision` when its fix changes behavior the plan promises.
 
 Done when every task, criterion, and hunk has been read, and each finding carries its evidence.
