@@ -34,7 +34,7 @@ If the target is ambiguous (committed work *and* uncommitted changes both presen
 
 Find candidates yourself — no finder subagents. First read the repo's rules (The repo's rules below).
 
-Read the diff through three lenses: **correctness & contract** (questions 1 and 3), **simplicity & deletion** (question 2), and **security** (question 4), where you read the diff as an attacker would, following each value that arrives from outside the code's trust to where it lands. The security lens is a third read on the main thread, so the run keeps its one dispatch.
+Read the diff through three lenses: **correctness & contract** (questions 1 and 3), **simplicity & deletion** (question 2), and **security** (question 4), read on the main thread as an attacker would, per **security finding** in [VOCABULARY.md](VOCABULARY.md).
 
 Honor any focus in the argument (e.g. "especially simplicity") by weighting the lenses — but a focus never suppresses a correctness finding or a confirmed security finding; only a skip in the repo's `REVIEW.md` does. Each candidate carries `file:line`, the claim, why it matters, and the smallest fix.
 
@@ -44,7 +44,7 @@ When the target has a commit or PR message that presents the diff as a fix, find
 
 ## Rubric
 
-Read [VOCABULARY.md](VOCABULARY.md) for the working language: the **deletion test**, **spaghetti growth**, the **seam**, the **redundant test**. The bar every candidate is judged against:
+From [VOCABULARY.md](VOCABULARY.md), read `## Code language` and the **deletion test**, **spaghetti growth**, **seam**, **redundant test** entries. The bar every candidate is judged against:
 
 - Never raise what a compiler, type-checker, formatter, or linter already catches, nor a matter of taste.
 - A deletion or consolidation finding passes the **deletion test**: the complexity it removes concentrates rather than reappearing across callers.
@@ -53,11 +53,11 @@ Read [VOCABULARY.md](VOCABULARY.md) for the working language: the **deletion tes
 
 ## The repo's rules
 
-Read the repo's own rules as they stood at BASE, each with `git show <BASE>:<path>`: `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` at the repository root and in each directory above a changed file. A file absent at BASE yields nothing and no finding. For a symlink at BASE (mode `120000` in `git ls-tree <BASE> <path>`), `git show` prints only its target's name: read that target with `git show <BASE>:<target>`, and count a file you reach twice once. Reviewers read `REVIEW.md` as it stood at BASE, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff.
+Read the repo's own rules as they stood at BASE, each with `git show <BASE>:<path>`: `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` at the repository root and in each directory above a changed file. A file absent at BASE yields nothing and no finding. For a symlink at BASE (mode `120000` in `git ls-tree <BASE> <path>`), `git show` prints only its target's name: read that target with `git show <BASE>:<target>`, and count a file you reach twice once.
 
 - A diff line that breaks a rule one of those files states is a finding that cites the rule's file and heading and the breaching `file:line`.
 - A path or a class of finding that `REVIEW.md` says to skip is not reported. A check `REVIEW.md` adds is applied, even where the Rubric would call its subject taste.
-- A rule the diff adds or rewrites in `CLAUDE.md` or `AGENTS.md`, including in a file the diff adds, governs the diff's code: judge the code against the text the diff leaves. No change the diff makes to `REVIEW.md`, a new file included, affects this review.
+- A rule the diff adds or rewrites in `CLAUDE.md` or `AGENTS.md`, new files included, governs the diff's code, since convention and code often change together: judge against the text the diff leaves. No diff change to `REVIEW.md` affects this review: a diff cannot change its own review.
 
 ## Classes
 
