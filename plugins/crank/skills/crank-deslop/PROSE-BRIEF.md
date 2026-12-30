@@ -29,7 +29,7 @@ A **fragile** reference is one the next unrelated edit falsifies: a line number 
 
 ## Never cut required prose
 
-Nothing above allows touching prose that tools read or that carries obligations: license and copyright headers; suppression directives and their reasons (`noqa`, `eslint-disable`, `@ts-expect-error`, `#[allow]`, and their kin); doc comments a documentation generator publishes for a public API; and pragmas and shebangs. Treat these as code, not prose.
+Nothing above allows touching prose that tools read or that carries obligations: license and copyright headers; suppression directives and their reasons (`noqa`, `eslint-disable`, `@ts-expect-error`, `#[allow]`, and their kin); doc comments on a published library's public API; and pragmas and shebangs. Treat these as code, not prose.
 
 ## Return format
 

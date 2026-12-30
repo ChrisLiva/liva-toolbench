@@ -13,7 +13,7 @@ Be ambitious. Return the reframing that makes whole branches, flags, modes, help
 
 Return only what you would do yourself, grounded in code you read, including the callers and the layer a move touches. High conviction over coverage: a handful of structural moves beats an inventory of nits. A nit is anything a compiler, type-checker, linter, or formatter already catches, or a matter of taste (naming, ordering, "consider maybe").
 
-A move keeps behavior. The one exception is a clear bug, where the code does what its own name, doc, or tests say it must not. A move that changes behavior any other way is not a row, however arguable the improvement: name it in a closing line with the change it makes, and the user decides.
+A move keeps behavior. The one exception is a clear bug, where the code does what its own name, doc, or tests say it must not. A move that changes behavior any other way is not a row, however arguable the improvement.
 
 ## What earns a row
 
@@ -35,5 +35,5 @@ Nothing above allows removing a trust-boundary validation, a data-loss or error 
 
 ## Return format
 
-One row per opportunity: `file:line` (or a `file:start-end` range) with the line it cites quoted, altitude **structure**, the kind (one of the nine above), the problem in one sentence, the move in one sentence naming what disappears, and, only when the move fixes a clear bug, one sentence declaring the behavior change. Order rows by how much complexity the move deletes, largest first; a move too large to apply inline is still a row, marked as its own project. After the rows, at most one closing line per sibling altitude naming what you saw there instead of a row, and one closing line per move you left out because it changes behavior. That is the whole return; a clean scope returns an empty list.
+One row per opportunity: `file:line` (or a `file:start-end` range) with the line it cites quoted, altitude **structure**, the kind (one of the nine above), the problem in one sentence, the move in one sentence naming what disappears, and, only when the move fixes a clear bug, one sentence declaring the behavior change. Order rows by how much complexity the move deletes, largest first; a move too large to apply inline is still a row, marked as its own project. After the rows, at most one closing line per sibling altitude naming what you saw there instead of a row, and one per move you left out because it changes behavior, naming the change. That is the whole return; a clean scope returns an empty list.
 </structure-rubric>

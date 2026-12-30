@@ -44,8 +44,6 @@ Over a PR, a branch diff, or a commit range, the target is the changed files at 
 
 Dispatch the finders. Hand each its brief, the file inventory or diff command, and any user focus, as pointers; each finder forms its own read of the code.
 
-**Done when:** every finder has returned its rows.
-
 ### 3. Plan
 
 Merge the rows yourself, since no finder saw another's altitude:
@@ -82,9 +80,7 @@ Dropped lists every row you dropped and the reason, so the next pass over this s
 
 ### 4. Offer
 
-Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print `/crank-lite plan .crank/<slug>/deslop.md`. Say in one sentence that rows can be applied inline on request. A structure move large enough to be its own project is a row that names its own `/crank-lite plan` run as its hand-off instead. Ask no question. The offer prints the command instead of asking whether to apply all or a subset, because the plan command is what the user runs next either way, and the plan skill runs only when the user invokes it.
-
-**Done when:** the plan file is written and the command is printed.
+Write the rendered plan to the effort directory as `.crank/<slug>/deslop.md`, placed per [ARTIFACT-HOME.md](ARTIFACT-HOME.md), and print its path. Say in one sentence that rows can be applied inline on request, or planned from that file. Ask no question, because the user picks the next step either way.
 
 ### 5. Apply (on request)
 
@@ -96,7 +92,7 @@ Apply the rows the user names, or all of them when they ask for the plan applied
 
 ### Subagents
 
-Finders run at the **standard** tier; resolve it per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md): a loaded instruction file's preference first, its harness models only as the fallback.
+Finders run at the **standard** tier; resolve it per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md).
 
 ### Vocabulary
 
