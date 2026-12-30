@@ -9,7 +9,7 @@ argument-hint: "[what to review] [optional focus, e.g. 'especially simplicity']"
 
 ## Goal
 
-A short list of findings, each one a senior engineer would hold the merge for. Four questions drive every finding, defined in [REVIEW-BRIEF.md](REVIEW-BRIEF.md):
+A short list of findings, each worth a senior engineer's fix. Four questions drive every finding, defined in [REVIEW-BRIEF.md](REVIEW-BRIEF.md):
 
 1. **Does this code do what it says, clearly?**
 2. **What can be deleted, consolidated, or refactored away?**
@@ -21,10 +21,8 @@ Precision over coverage. Each nit spends trust the real findings need.
 ## Hard Rules
 
 - **High-confidence only.** A finding ships only after an independent validator tried to refute it and couldn't; "might be an issue" is not a finding.
-- **Not a linter.** A nit, anything a compiler, type-checker, formatter, or linter catches, or a matter of taste (naming preference, ordering, "consider maybe"), never ships.
-- **Bias toward deletion and consolidation, never past required behavior.** Collapsing parallel structures into one counts as deletion. The brief's [_Never cut required behavior_](REVIEW-BRIEF.md) section lists what required behavior covers.
 - **Read-only.** Never edit, stage, commit, or otherwise mutate the tree; fixes are a separate, approved step after the report.
-- **Subagents pull their own facts.** A dispatch carries pointers only: the brief's path, the BASE SHA, the diff command with any untracked-files list, and either the finder's lens or the validator's candidates (one, or a file's deletion candidates), each given as `file:line` and the claim as the finder worded it, with its class phrase, search command, and sites when the finder returned a class, and its `pre-existing` mark when it carries one. Never add the rubric's text, a rule file's path or text, your characterization of the diff, or a defense of a finding: each subagent reads the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` itself, as the brief's [_The repo's rules_](REVIEW-BRIEF.md) section tells it to. Reviewers read `REVIEW.md` as it stood at BASE, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff.
+- **Subagents pull their own facts.** A dispatch carries pointers only: the brief's path, the BASE SHA, the diff command with any untracked-files list, and either the finder's lens or the validator's candidates (one, or several deletions), each given as `file:line` and the claim as the finder worded it, with its class phrase, search command, and sites when the finder returned a class, and its `pre-existing` mark when it carries one. Never add the rubric's text, a rule file's path or text, your characterization of the diff, or a defense of a finding: each subagent reads the rule files itself, as the brief's [_The repo's rules_](REVIEW-BRIEF.md) section tells it to.
 
 ## Flow
 
@@ -32,10 +30,10 @@ Precision over coverage. Each nit spends trust the real findings need.
 
 From the argument, pin one BASE SHA and one diff command that you and every subagent run. Four shapes:
 
-- **PR.** `gh pr view <n> --json headRefName,baseRefName`, then `gh pr diff <n>`; on a forge `gh` does not serve, the forge tool the project names, else the branch diff against the PR's base. BASE is the merge-base with the PR's base branch. Ask before reviewing local commits the PR's head lacks. Also fetch the PR's prior review: `gh pr view <n> --json comments,reviews` for the conversation, and the inline threads with their resolution state via `gh api graphql` over `repository.pullRequest.reviewThreads.nodes { isResolved path line comments }`. Carry both into step 4, every thread tagged resolved or unresolved.
+- **PR.** The diff from the merge-base with the PR's base branch, which is BASE, to the PR's head. Read the PR with the forge tool the project names, else `gh`. Ask before reviewing local commits the PR's head lacks. Also fetch the conversation and the inline threads for step 4, every thread tagged resolved or unresolved; on GitHub that state comes only from `gh api graphql`, at `repository.pullRequest.reviewThreads`.
 - **Commit range or branch against main.** `git diff main...HEAD`, whose three dots diff against the merge-base so unrelated `main` commits stay out, or a given range like `A..B`.
 - **Uncommitted.** `git diff HEAD` for staged and unstaged changes, plus the untracked files `git status --short` lists, read in full because `git diff` never shows them. The user's "branch with uncommitted changes" lands here; include it when uncommitted work is present.
-- **Whole repo.** BASE is the empty tree, `git hash-object -t tree /dev/null`, and the diff command is `git diff <BASE> HEAD`, so every tracked file counts as added. The rule files are read at HEAD, not at BASE, since the empty tree holds none, and the report has no Pre-existing section: nothing is older than the code under review.
+- **Whole repo.** BASE is the empty tree, `git hash-object -t tree /dev/null`, and the diff command is `git diff <BASE> HEAD`, so every tracked file counts as added.
 
 Capture the commit list once with `git log <BASE>..HEAD --oneline` for step 4's oscillation walk. If the target is genuinely ambiguous, with committed and uncommitted work both present, state which you're reviewing and why.
 
@@ -51,11 +49,11 @@ Spawn one standard-tier finder per lens, each with the pointers **Subagents pull
 
 A focus in the argument, such as "especially simplicity", weights the lenses, but a focus never suppresses a high-confidence correctness finding or a confirmed security finding; only a skip in the repo's `REVIEW.md` does.
 
-**Done when:** every finder has returned, you've deduped identical claims into one candidate each, and you've folded candidates that name the same class into one candidate carrying the union of their sites. Two candidates name the same class when one class search finds both mistakes.
+**Done when:** every finder has returned, and candidates that repeat a claim or name the same class are folded into one carrying the union of their sites. Two candidates name the same class when one class search finds both mistakes.
 
 ### 3. Validate
 
-Spawn standard-tier validators with the pointers **Subagents pull their own facts** lists. A correctness or security candidate gets one validator. Deletion candidates (question 2) are batched, one validator per file that holds them, handed every deletion candidate in that file, each with its own `file:line` and claim. Launch them in waves, each wave returning before the next starts. Say in one line what a wave checks as you launch it, and write no note when a single validator returns, because a line per validator adds a turn each and tells the user nothing the report will not. Each tries to **refute** each candidate it holds on the defaults in the brief's [_If you are a validator_](REVIEW-BRIEF.md) section, with a verdict apiece; only a code-grounded CONFIRMED survives. Only the sites a class candidate's validator confirms reach the report. Deletion candidates are batched by file because a validator for a single one would be small.
+Spawn standard-tier validators with the pointers **Subagents pull their own facts** lists. A correctness or security candidate gets one validator. Deletion candidates (question 2) share validators, up to four each with neighboring files together, because reading the brief outweighs one small check. Launch every validator at once. Each tries to **refute** each candidate it holds on the defaults in the brief's [_If you are a validator_](REVIEW-BRIEF.md) section, with a verdict apiece; only a code-grounded CONFIRMED survives. Only the sites a class candidate's validator confirms reach the report.
 
 **Done when:** every candidate carries a CONFIRMED or REFUTED verdict with its evidence, and every site a class candidate listed is confirmed or dropped.
 
@@ -72,7 +70,7 @@ Spawn standard-tier validators with the pointers **Subagents pull their own fact
 
 ### 5. Report
 
-Render the review in this shape. A finding a senior engineer would hold the merge for goes under Fix before merge; a confirmed deletion or simplification that can wait goes under Cleanups. The Refuted list shows the reader what validation and the PR threads removed:
+Render the review in this shape. A finding a senior engineer would hold the merge for goes under Fix before merge; a confirmed finding that can wait goes under Cleanups. The Refuted list shows the reader what validation and the PR threads removed:
 
 ```markdown
 ## Review — <target>
@@ -87,7 +85,7 @@ Render the review in this shape. A finding a senior engineer would hold the merg
 <!-- if none: "None." -->
 
 ### Cleanups (<n>)
-- `<file:line>` — <what can go or merge> · _deletion_ · **fix:** <smallest fix>
+- `<file:line>` — <what's wrong> · _<tag as above>_ · **fix:** <smallest fix>
    <!-- the same class and sites lines apply; if none: "None." -->
 
 ### Pre-existing (<n>)
@@ -102,7 +100,7 @@ Render the review in this shape. A finding a senior engineer would hold the merg
 - `<file:line>` — <why the validator killed it, or "already covered in PR thread">
 ```
 
-Then suggest the user run `/crank-lite plan` to turn the surviving findings into a fix plan; a class finding's fix covers every site it lists.
+Then offer to fix the surviving findings here or plan them; a class finding's fix covers every site it lists.
 
 **Done when:** the report is rendered in this shape and the handoff is offered.
 
@@ -110,8 +108,4 @@ Then suggest the user run `/crank-lite plan` to turn the surviving findings into
 
 ### Subagents
 
-Finders and validators run at the **standard** tier; resolve it per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md): a loaded instruction file's preference first, its harness models only as the fallback. Dispatch each one even on a small diff, because a fresh context that never saw your read of the diff is what makes validation independent. Step 4's oscillation walk and thread read are factual reads, not independent judgments, so they stay on the main thread.
-
-### Vocabulary
-
-[VOCABULARY.md](VOCABULARY.md) defines the brief's **deletion test**, **spaghetti growth**, **seam**, **implementation-detail test**, **redundant test**, and **journey test**. **Bespoke duplication** and **boundary smells** are review-specific smells the brief's Code judo section defines.
+Finders and validators run at the **standard** tier; resolve it per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md). Dispatch each one even on a small diff, because a fresh context that never saw your read of the diff is what makes validation independent. Step 4's oscillation walk and thread read are factual reads, not independent judgments, so they stay on the main thread.
