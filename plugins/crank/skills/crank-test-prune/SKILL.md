@@ -7,13 +7,13 @@ disable-model-invocation: true
 
 # Test Prune
 
-Read [TEST-PRUNE.md](TEST-PRUNE.md) and follow it, with the argument as its scope. The prune's rules, verdicts, and flow live in that file alone.
+Read [TEST-PRUNE.md](TEST-PRUNE.md) and follow it, with the argument as its scope.
 
 ## References
 
 ### Subagents
 
-This skill spawns verdict subagents at the **standard** tier — resolve it per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md): a loaded instruction file's preference first, its harness models only as the fallback.
+This skill spawns verdict subagents at the **standard** tier — resolve it per [SUBAGENT-TIERS.md](SUBAGENT-TIERS.md).
 
 ### Vocabulary
 

@@ -8,14 +8,14 @@ A leaner suite judged against the **rewrite test**: tests exist to catch behavio
 
 - **Every test in scope gets exactly one verdict** — KEEP, DELETE, REFACTOR, or MERGE. No sampling.
 - **Expected values come from an oracle** — a hand-verified literal from a real fixture or committed snapshot — never recomputed with the same formula the code under test uses.
-- **Redundancy is judged suite-wide, not per file** — two tests pinning the same behavior at the same seam are one KEEP and one DELETE, even when they live in different files. Which one keeps: the test at the truer seam; at equal seam fidelity, the cheaper, faster one — a slow end-to-end test duplicating behavior already pinned lower survives only as one of a handful of happy-path journeys.
+- **Redundancy is judged suite-wide, not per file** — of two tests pinning one behavior, keep the one at the truer seam; at equal seam fidelity, the cheaper, faster one — a slow end-to-end test duplicating behavior already pinned lower survives only as one of a handful of happy-path journeys.
 - **Tests only.** A prune edits and deletes test code; production code is never touched. A pruning pass that surfaces a production bug reports it, it doesn't fix it.
 - **Baselines come from a throwaway worktree, never `git stash`.** Any clean-tree comparison (formatter, lint, the suite at HEAD) runs in a disposable `git worktree add` checkout of HEAD, removed after. `git stash` stays banned for the whole run, coordinator and subagents alike: a later drop destroys the uncommitted user work it swept up.
 - **Green gate.** The full suite runs after applying; the pass isn't done until it's green.
 
 ## Verdicts
 
-Read [VOCABULARY.md](VOCABULARY.md) before you verdict: the verdicts lean on the **seam**, the **oracle**, the **implementation-detail test**, the **rewrite test**, the **journey test**, and the **redundant test**.
+Read the `## Verification language` section and **seam** entry of [VOCABULARY.md](VOCABULARY.md) before you verdict.
 
 - **KEEP** — passes the **rewrite test**: pins a distinct observable behavior at a seam.
 - **DELETE** — an **implementation-detail test**, a tautological assertion (expected value recomputed with the code's own formula, so it passes by construction), contract-shaped (asserts structure, types, or wiring rather than behavior — including re-checking what the type system or schema validation already guarantees), **copy-pinning** (asserts that incidental prose appears — a description, label, warning, or log message; a kept test pins the behavior or a stable structured contract, not the wording), or a **redundant test** beside a kept one.

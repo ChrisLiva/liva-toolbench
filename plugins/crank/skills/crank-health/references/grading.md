@@ -90,18 +90,6 @@ Security A is reserved for nothing found at all; advisory-only lands at B.
 Print the arithmetic beside every letter so the reader can redo it:
 `lint C (34.5 weighted / 2.3 KLOC = 15.0)`.
 
-## Calibration you should expect
+## Reading the security letter
 
-Measured on zustand, requests, datasette and crank-health with these exact bands:
-
-- A repo that lints in CI sits near 0 (A). One that does not lands at 5 to 8 (C). F is eight
-  errors per KLOC, which nothing well-kept reaches.
-- Untyped Python under ty or pyright measures 25 to 75 errors/KLOC (F). That is the honest reading;
-  say "no type safety" rather than bending the band.
-- Format is bimodal: 0 to 2% (formats in CI) or 30%+ (does not, or an older formatter).
-- Complexity discriminates cleanly: well-kept repos measure 0.1% to 4%.
-- Duplication: a test-heavy repo can read F on its test suite alone. Report where the clones sit.
-- Security D on every real repo came from one of: zizmor `unpinned-uses` on workflows that do not
-  hash-pin actions (that one is a warning, not high), bandit B324 weak hash and B602 `shell=True`
-  at high confidence, or one zizmor `cache-poisoning` at low confidence. Name the finding that
-  holds the letter.
+Name the finding that holds it.
