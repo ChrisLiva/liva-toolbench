@@ -21,7 +21,7 @@ Every artifact names a domain concept by its glossary term, never by an alias th
 
 ## Glossary entries
 
-An entry reaches the glossary through a question the user answered yes to. A term question from the list above carries the entry as its recommendation, so its yes is the approval. A term an answer settles with no such question, such as a concept the user coined and defined in passing, takes one: its title `Term: <name>`, its recommendation the entry as it would be written and the file it goes to. It rides the next round that carries another question, or the readback's list of open decisions when no round follows; no round exists only to approve it. Write and commit the entry in the turn the yes arrives, in the user's amended wording where they gave one, before composing the next round.
+An entry reaches the glossary through a question the user answered yes to. A term question from the list above carries the entry as its recommendation, so its yes is the approval. A term an answer settles with no such question, such as a concept the user coined and defined in passing, takes one: its title `Term: <name>`, its recommendation the entry as it would be written and the file it goes to. It rides the next round that carries another question, or the readback's list of open decisions when no round follows. Write and commit the entry in the turn the yes arrives, in the user's amended wording where they gave one, before composing the next round.
 
 A new glossary takes this shape, and an existing one keeps its own:
 
@@ -45,7 +45,7 @@ _Avoid_: purchase, transaction
 
 ## ADRs
 
-When an answer settles a decision that passes all three tests, put its ADR to the user as a question: its title `ADR: <short title>`, its recommendation the file's path and its text as it would be written. It rides the next round that carries another question, or the readback's list of open decisions when no round follows. A glossary or ADR question never makes a round of its own, because a round that only approves a doc entry costs the user a turn; the user's yes is still required.
+When an answer settles a decision that passes all three tests, put its ADR to the user as a question: its title `ADR: <short title>`, its recommendation the file's path and its text as it would be written. It rides the next round that carries another question, or the readback's list of open decisions when no round follows. A glossary or ADR question never makes a round of its own, because a round that only approves a doc entry costs the user a turn.
 
 1. **Hard to reverse**: changing it later costs real work.
 2. **Surprising without context**: a later reader of the code would wonder why it is this way.

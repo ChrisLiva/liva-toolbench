@@ -7,7 +7,7 @@
 # micro runs crank-micro's one skill from a raw idea to its reviewed plan; pass plugins/crank-micro as <plugin-dir>.
 # spec-backend-pilot runs spec with --pilot and has a scripted client answer the page.
 # The scripted user agrees with each round, and the run ends with the turn that writes the phase's
-# artifact, since its readback waits for no reply; a phase that loads the next one on its own shows there.
+# whole artifact, since its readback waits for no reply; a phase that loads the next one on its own shows there.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 PD=$(cd "$1" && pwd); scenario=$2; model=$3; seeds=$(cd "$4" && pwd)
@@ -67,7 +67,8 @@ for n in $(seq 1 "$cap"); do
   python3 "$here/../sandboxed_claude.py" "$run" "$PD" -p "${first[@]}" --model "$model" --output-format stream-json --verbose \
     --dangerously-skip-permissions --strict-mcp-config "${plugins[@]}" \
     "$msg" < /dev/null > "$run/turns/$n.jsonl" 2> "$run/turns/$n.err"
-  if ls .crank/*/"$artifact" > /dev/null 2>&1; then break; fi
+  # an interview banks facts in the artifact as it finds them, so a Grounding section alone is not the artifact yet
+  if grep -hE '^#{2,3} ' .crank/*/"$artifact" 2> /dev/null | grep -qv Grounding; then break; fi
 done
 if [ "$scenario" = spec-backend-pilot ]; then
   kill "$client" 2> /dev/null; wait "$client" 2> /dev/null

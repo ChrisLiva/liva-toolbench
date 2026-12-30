@@ -8,7 +8,7 @@ Resolve the key technical decisions: data structures, interfaces/seams, test met
 
 1. **Before the first question, read:**
    - The glossary and any ADRs, each at its home per [DOMAIN-DOCS.md](DOMAIN-DOCS.md) → Homes, and the conventions in `CLAUDE.md`/`AGENTS.md`, where they exist.
-   - The incoming artifact's Grounding section, or the `grounding.md` its `Grounding:` header names, verify-then-trusted per [ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding.
+   - The incoming artifact's Grounding section, verify-then-trusted per [ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding.
 2. **Before the design and test-methodology questions, read [VOCABULARY.md](VOCABULARY.md)**: this phase leans on **depth**, **leverage / locality**, **deletion test**, **seam**, **rewrite test**, **journey test**, and **spaghetti growth**.
 3. **Walk the frontier in rounds:**
    - Apply the design rules below as each module comes up.

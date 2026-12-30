@@ -8,7 +8,7 @@ Map what's open as a decision tree. Its **frontier** is every question whose pre
 
 ### Destination first
 
-When the phase's incoming artifact states no destination, meaning the problem and what "done" looks like, settle it before anything else: one or two lines in the user's terms, sent alone as the first round and confirmed by the user. Every later question, approach, and cut orients to it.
+When the phase's incoming artifact states no destination, meaning what goes wrong for the user today and what "done" looks like, never a solution, settle it before anything else: one or two lines in the user's terms, sent alone as the first round and confirmed by the user.
 
 ### Round loop
 
@@ -16,7 +16,7 @@ When the phase's incoming artifact states no destination, meaning the problem an
 - **Each pass** is one round, and the user receives one grounded round per turn:
   1. **Look up.** **Facts are yours; decisions are the user's.** If a *fact* can be found in the codebase or docs, find it rather than asking: yourself when a handful of searches or reads settles it, by standard-tier subagent (Subagent tiers) when it takes a sweep. Send the round's dispatches as one parallel batch.
   2. **Wait on the lookup batch.** The batch is a **blocking call**: wait on it with the harness's blocking wait, or end your turn at it when the harness resumes you with a completion notification; a wait that times out is no return, so wait again.
-  3. **Fold in.** Compose the round only after every lookup has returned, each finding folded into the recommendation it informs, some questions retired outright by what came back. A finding that carries an anchor or a command's output is also banked as an entry in the artifact's Grounding section ([ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding); having evidence is the trigger, not a forecast of downstream reliance.
+  3. **Fold in.** Compose the round only after every lookup has returned, each finding folded into the recommendation it informs, some questions retired outright by what came back. A finding that carries an anchor or a command's output is also banked as an entry in the artifact's Grounding section ([ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding), saved to its file when found: compaction drops chat-only facts.
   4. **Ask the frontier** in plain chat prose, since prose shows your reasoning and the trade-off and leaves room for follow-up. A question that depends on one still open in this round waits for a later round.
      - **Numbered**: each question with more than one defensible answer, formatted `❓ **Q1: <title>** <body>`, with your recommended answer on its own `➡️` line beneath. Offer discrete options when the choice is between them, never as a neutral menu; your pick still leads. A glossary entry or ADR question is always numbered, since only the user's yes writes one.
      - **Defaults, unless you object**: each question with one defensible answer, such as a plan from a review covering all its confirmed findings, listed under that heading after the numbered questions, one line each giving the answer you will take. The defaults the user does not object to are settled with the round's answers. A round of defaults alone is not sent: they ride the next round with a numbered question, or the readback.
@@ -29,7 +29,7 @@ When the phase's incoming artifact states no destination, meaning the problem an
 
 ### Domain docs
 
-Read [DOMAIN-DOCS.md](DOMAIN-DOCS.md) with this file. The rounds challenge the user's terms against the repo's glossary, and each glossary entry or ADR an answer earns goes to the user as a question riding the next round that carries another question, or the readback.
+Read [DOMAIN-DOCS.md](DOMAIN-DOCS.md) with this file: it says when a round challenges a term and when it asks for a glossary entry or an ADR.
 
 ## Subagent tiers
 

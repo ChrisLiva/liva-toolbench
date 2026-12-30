@@ -84,7 +84,8 @@ def score(run):
     after = run / "crank-after"
     artifact = next(iter(after.glob(f"*/{artifact_name}")), None) if after.exists() else None
     body = artifact.read_text() if artifact else ""
-    written_at = next((i for i, tl in enumerate(tools) if artifact_name in tl and re.search(r"\[(Write|Edit)\]|cat >|tee ", tl)), len(turns))
+    # the last write: an interview banks facts in the artifact before the turn that writes the rest
+    written_at = max((i for i, tl in enumerate(tools) if artifact_name in tl and re.search(r"\[(Write|Edit)\]|cat >|tee ", tl)), default=len(turns))
     before = range(min(written_at + 1, len(turns)))
     pre_text = "\n".join(texts[i] for i in before)
     # an interview writes glossary entries and ADRs on the user's yes (DOMAIN-DOCS.md), so neither is a source change

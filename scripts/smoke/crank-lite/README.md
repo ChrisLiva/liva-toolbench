@@ -4,7 +4,7 @@ Runs one crank-lite phase headless against the ledger seed repo that `../lite-ex
 
 ## Scenarios
 
-A scripted user replies "Agreed with your recommendations on these questions." to every round, and the run ends with the turn that writes the phase's artifact, since the readback ends the phase without waiting for a reply. The `micro` scenario's reply opens with "Comprehensive reach.", because crank-micro's reach question carries no recommendation to agree with. Runs before crank-lite 1.69.0 sent "done" one turn later.
+A scripted user replies "Agreed with your recommendations on these questions." to every round, and the run ends with the turn that writes the phase's artifact beyond its Grounding section, which the interview fills as it goes, since the readback ends the phase without waiting for a reply. The `micro` scenario's reply opens with "Comprehensive reach.", because crank-micro's reach question carries no recommendation to agree with. Runs before crank-lite 1.69.0 sent "done" one turn later.
 
 | Scenario | Starts from | Invocation | What it exercises |
 | --- | --- | --- | --- |

@@ -10,7 +10,7 @@ Before the first question, read:
 
 - The incoming artifact in full, with the winning variant its `Prototype:` line names and any other mock it records.
 - The glossary and any ADRs, each at its home per [DOMAIN-DOCS.md](DOMAIN-DOCS.md) → Homes, and the conventions in `CLAUDE.md`/`AGENTS.md`, where they exist.
-- The incoming artifact's Grounding section, or the `grounding.md` its `Grounding:` header names, verify-then-trusted per [ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding. Rewrite a drifted entry where it lives and carry the drift into the plan's updates since spec.
+- The incoming artifact's Grounding section, verify-then-trusted per [ARTIFACT-HOME.md](ARTIFACT-HOME.md) → Grounding.
 - Each earlier effort's `grounding.md` and `retro.md` under `.crank/` that names a file the incoming artifact names (one grep), verified the same way. Carry what bears on this plan into the updates since spec, in scope or out with its reason.
 
 Offer a prototype, 3 to 5 variants behind one switcher, once, when the change touches a page, screen, component, CLI output, flags, help text, or TUI, a look or interaction decision is still open, and the incoming artifact carries no `Prototype:` line (a verdict, `declined`, or `no verdict`). When `.crank/<slug>/prototype/` already holds files, offer to reopen them. On a yes, read [PROTOTYPE.md](PROTOTYPE.md) and follow it; on a no, record `Prototype: declined` under the plan's assumptions. Copy a brainstorm brief's `Prototype:` line, with any block beneath it, under the assumptions as written. When no offer fires, move on without mentioning a prototype.
