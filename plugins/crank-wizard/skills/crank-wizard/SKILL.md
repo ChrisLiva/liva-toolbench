@@ -36,7 +36,7 @@ Map the procedure into steps, one focused task per step — the runtime shows on
 
 Create `wizards/<name>/` in the target repo:
 
-1. Copy [runtime.go](template/runtime.go) from this skill's template, unchanged — its header says never hand-edit it, and that includes you.
+1. Copy [runtime.go](template/runtime.go) from this skill's template.
 2. Write `steps.go`: a `wizardDef() *Wizard` returning name, title, intro, and the steps. Model it on [template/steps.go](template/steps.go); the helper API and each helper's contract are the doc comments in `runtime.go`.
 3. Run `go mod init <name>` and `go mod tidy` in the wizard dir; commit `go.mod` and `go.sum` beside the source.
 4. Add `.wizard-state.*.json` to the repo's gitignore: saved progress is per-machine.
