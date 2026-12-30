@@ -2,7 +2,7 @@
 
 The crank skills delegate to subagents at two capability tiers: **standard** for bulk work and **heavy** for work that needs the strongest reasoning. A tier names *intent*, not a model; each skill's Subagents section assigns its dispatches to tiers.
 
-Resolve each tier to a model once per run and reuse the mapping at every dispatch. The source of truth is a subagent model preference in the user instructions already loaded this session, from user- or project-level `CLAUDE.md` or `AGENTS.md`, and it is binding. Heavy maps to its strongest-reasoning choice and standard to its bulk-work choice, even when that names a weaker model than a fallback below: a user who says "Terra only" gets heavy review on Terra. A preference that covers all subagent work covers standard-tier implementers too. The harness models below are a **fallback only**, for a session whose loaded instruction files state no such preference.
+Resolve each tier to a model once per run and reuse the mapping at every dispatch. The source of truth is a subagent model preference in the user instructions already loaded this session, from user- or project-level `CLAUDE.md` or `AGENTS.md`, and it is binding. Heavy maps to its strongest-reasoning choice and standard to its bulk-work choice, even when that names a weaker model than a fallback below: a user who says "Terra only" gets heavy review on Terra. The harness models below are a **fallback only**, for a session whose loaded instruction files state no such preference.
 
 Harness fallbacks:
 
