@@ -40,15 +40,14 @@ Then `/reload-plugins` after any edits.
 
 Every skill plugin ships **cross-harness**: the same `skills/` tree runs under both Claude Code and Codex, and each carries a `.claude-plugin/` and a `.codex-plugin/` manifest. Two plugins are exceptions. `agent-effort` is a Claude Code mod written as function hooks, which only Claude Code runs. `crank-pilot` is the second: it is Claude-only because a plugin's `bin/` reaches PATH only in Claude Code.
 
-### `crank` — review, refine, and grade work and code
+### `crank` — review and grade work and code
 
-Quality passes over work in flight and standing code: review a diff, deslop a branch, refine a spec or plan before it is built, grade a repo's health, and prune its tests. The design pipeline that used to front this plugin (`crank`, `crank-execute`, `crank-deepen`) is deprecated; see [Deprecated skills](#deprecated-skills).
+Quality passes over work in flight and standing code: review a diff, deslop a branch, grade a repo's health, and prune its tests. The design pipeline that used to front this plugin (`crank`, `crank-execute`, `crank-deepen`) is deprecated, and so is `crank-refine`; see [Deprecated skills](#deprecated-skills).
 
 **Skills:**
 
 | Skill | Invoke | What it does |
 |---|---|---|
-| `crank:crank-refine` | `/crank-refine [spec or plan path]` | Refines a crank or crank-lite spec or plan **before anyone builds it**: three finders return a short list of simplifications, each citing the section it changes — a simpler design that meets the same criteria, existing code or libraries in place of invention, and scope the stated needs never asked for — then offers to apply it in place. Standalone pass; doesn't advance the pipeline. |
 | `crank:crank-review` | `/crank-review` | Reviews a PR, commit range, uncommitted changes, or the whole repo for a **short list of high-confidence findings** — does the code do what it says, what can be deleted, what edge case slips through — each independently validated before it ships. |
 | `crank:crank-test-prune` | `/crank-test-prune` | Verdicts every test in scope **KEEP / DELETE / REFACTOR / MERGE** so only behavior-pinning tests survive — redundancy judged suite-wide, expected values from an independent source of truth, full suite green after applying. |
 | `crank:crank-health` | `/crank-health [--pr <base>] [--deep] [--fix]` | A bundled script inventories the repo and runs its analyzers (its own where it owns them, the latest pinned-by-run defaults where it doesn't) across JS/TS, Python, C#, Go and C/C++, normalizing every finding into one schema; the script grades eight categories A–F with the arithmetic shown; the agent rules on the findings and writes a ≤20-task fix plan with a verify command per task. Zero footprint, secrets never quoted, quick profile never executes repo code. |
@@ -91,7 +90,7 @@ This Claude Code plugin ships a `crank-pilot` command, which a plugin's `bin/` p
 
 ### Deprecated skills
 
-`crank`, `crank-execute`, `crank-deepen`, `lite-deepen` and `effective-html` are no longer offered by the marketplace. Each lives, self-contained, in `deprecated/skills/<name>/`; [deprecated/README.md](deprecated/README.md) says how to install one by hand. They are frozen: the repo's gate no longer checks them, and their copies of the shared reference docs no longer track the canonicals.
+`crank`, `crank-execute`, `crank-deepen`, `crank-refine`, `lite-deepen` and `effective-html` are no longer offered by the marketplace. Each lives, self-contained, in `deprecated/skills/<name>/`; [deprecated/README.md](deprecated/README.md) says how to install one by hand. They are frozen: the repo's gate no longer checks them, and their copies of the shared reference docs no longer track the canonicals.
 
 ---
 
@@ -110,8 +109,7 @@ plugins/
       crank-review/SKILL.md     # holds the canonical VOCABULARY.md and
                                 #   SUBAGENT-TIERS.md; the other crank skills
       crank-deslop/…            #   carry hand-synced real copies (never
-      crank-refine/…            #   symlinks)
-      crank-test-prune/…        # TEST-PRUNE.md
+      crank-test-prune/…        #   symlinks)
       crank-health/SKILL.md     # references/ per language, assets/plan.md,
                                 #   scripts/health.py: inventory, run, normalize, grade
   crank-lite/
@@ -137,7 +135,7 @@ plugins/
 deprecated/
   README.md                     # how to install a deprecated skill by hand
   skills/<name>/                # crank, crank-execute, crank-deepen,
-                                #   lite-deepen, effective-html
+                                #   crank-refine, lite-deepen, effective-html
 ```
 
 See `CLAUDE.md` for authoring conventions, the cross-harness rules, and the version-bump checklist.

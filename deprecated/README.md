@@ -7,6 +7,7 @@ These skills are no longer offered by the liva-toolbench marketplace. They stay 
 | `crank` | `crank` | `/crank-lite` |
 | `crank-execute` | `crank` | `/lite-execute` |
 | `crank-deepen` | `crank` | none |
+| `crank-refine` | `crank` | none |
 | `lite-deepen` | `crank-lite` | none |
 | `effective-html` | `effective-html` | none |
 

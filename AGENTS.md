@@ -233,7 +233,7 @@ over the others, and run the repo's gate before committing (see *The repo's gate
 below). The gate holds a copy to the canonical byte for byte, and fails just as
 loudly when a skill links a reference whose copy is gone.
 
-The adversarial-review briefs (`crank-lite`'s spec and plan phases, `crank-review`, `crank-deslop`, `crank-refine`, `lite-execute`) paraphrase `VOCABULARY.md`'s terms per phase (over a spec, a plan, a diff, a scope of standing code); they are not copies of one rubric. When editing a brief, align its meaning with the definition in `VOCABULARY.md`, not its wording, and don't flatten a per-phase qualifier into a generic copy. The class search and the security list are the exception: each code review brief points at their one definition in `VOCABULARY.md`'s `Code language` section instead of restating them.
+The adversarial-review briefs (`crank-lite`'s spec and plan phases, `crank-review`, `crank-deslop`, `lite-execute`) paraphrase `VOCABULARY.md`'s terms per phase (over a spec, a plan, a diff, a scope of standing code); they are not copies of one rubric. When editing a brief, align its meaning with the definition in `VOCABULARY.md`, not its wording, and don't flatten a per-phase qualifier into a generic copy. The class search and the security list are the exception: each code review brief points at their one definition in `VOCABULARY.md`'s `Code language` section instead of restating them.
 
 ---
 
@@ -330,7 +330,7 @@ Each case is two headless sessions, which count against a skill change's three-r
 local mode, its own Seatbelt sandbox with an isolated `HOME` and open network egress, not
 `scripts/smoke/sandboxed_claude.py`. The staged copy drops `disable-model-invocation`,
 because SkillEvaluator ignores it and Claude Code honors it, and with it the with-skill arm
-could never load 13 of the 14 skills. A first run writes starter cases to the report
+could never load most of the skills. A first run writes starter cases to the report
 directory; review them and copy them to `scripts/skill-eval-cases/<skill>.json`, which
 later runs reuse.
 
@@ -339,7 +339,7 @@ later runs reuse.
 ## Deprecated skills
 
 `deprecated/skills/` holds skills the marketplace no longer offers (`crank`,
-`crank-execute`, `crank-deepen`, `lite-deepen`, `effective-html`), kept so a user can
+`crank-execute`, `crank-deepen`, `crank-refine`, `lite-deepen`, `effective-html`), kept so a user can
 read one or copy it into a skills directory by hand (`deprecated/README.md`). They are
 frozen: no catalog lists them, the gate scans only `plugins/`, and their reference
 copies no longer track the canonicals. Don't edit them, and don't point a live skill at
