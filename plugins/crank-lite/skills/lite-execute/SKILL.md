@@ -22,18 +22,18 @@ You orchestrate one plan's execution. Read [ARTIFACT-HOME.md](ARTIFACT-HOME.md),
 7. End the run on the first case that matches:
    - boxes still unchecked: finish as a short run;
    - `.crank/<slug>/retro.md` already exists: report the plan done and stop;
-   - every box checked: run Review, Close the loop, and Retro. The run prunes no tests: the crank plugin's `/crank-test-prune` does that on request, because a prune on every run costs minutes for little change.
+   - every box checked: run Review, Close the loop, and Retro. Leave pruning tests to the crank plugin's `/crank-test-prune`, on request: a prune on every run costs minutes for little change.
 
 ## Resolve the plan
 
 Take the first case that matches:
 
-1. **Explicit path**: the slug is the plan's parent directory name. A file with no task list, such as a spec, PRD, or brainstorm, is not a plan: say so, recommend the plan phase (`/crank-lite plan …`), and stop.
-2. **Bare slug**: resolves to `.crank/<slug>/plan.md`.
-3. **No argument, plan in the conversation**: derive a slug from the plan's title and write the plan to `.crank/<slug>/plan.md`.
-4. **No argument, exactly one plan on disk**: use it without asking.
-5. **No argument, several plans**: ask via a structured question listing each plan with its status (Plan state). An effort directory without a `plan.md` shows as "no plan yet" and is not executable.
-6. **No argument, no plans anywhere**: say so and recommend the plan phase.
+1. **Explicit path**: the slug is the plan's parent directory name. A file with no task list, such as a spec, is not a plan: say so, recommend the plan phase (`/crank-lite plan …`), and stop.
+2. **Bare slug**: `.crank/<slug>/plan.md`.
+3. **Plan in the conversation**: derive a slug from its title and write it to `.crank/<slug>/plan.md`.
+4. **One plan on disk**: use it without asking.
+5. **Several plans**: ask via a structured question listing each with its status (Plan state). An effort directory without a `plan.md` shows as "no plan yet" and is not executable.
+6. **No plan**: say so and recommend the plan phase.
 
 ## Plan state
 
@@ -89,22 +89,17 @@ The shape you state binds the run: in a sequential or parallel run, the first ac
 
 ## Dispatch and wait
 
-Every dispatch, implementer or reviewer, is a **blocking call**:
+Every dispatch, implementer or reviewer, is a **blocking call**. Read its return before anything else moves, and leave its work to it: no sleeping, polling, or doing its task yourself while it is out.
 
-- When the harness offers a blocking wait on a subagent, wait on it.
-- When the harness instead resumes you with a completion notification, end your turn at the spawn and let the notification resume you.
+- When the harness offers a blocking wait on a subagent, wait on it. A wait that comes back before the subagent does, such as a timeout, is not a return, so wait again.
+- When the harness instead resumes you with a completion notification, end your turn at the spawn. Under any other harness, ending your turn while a dispatch is out ends the run.
 - When the result comes back in the same call, read it there.
 
-Ending your turn while a dispatch is out is safe only under that notification; under any other harness it ends the run. A wait that comes back before the subagent does, such as a timeout, is not a return, so wait again. Read the return before anything else moves, and leave the dispatched work to the dispatch: no sleeping, polling, or doing its task yourself while it is out.
+A dispatch is **stalled** when a user message, or a notice that the subagent ended without returning, resumes you while it is still out:
 
-### Stall loop
-
-- **Starts when:** a user message, or a notice that the subagent ended without returning, resumes you while a dispatch is still out. That dispatch is **stalled**.
-- **Each pass:**
-  1. Run `git status` and `git diff` on its task's files once.
-  2. Resume it when the harness can still reach that subagent; otherwise dispatch the task again with the files it already changed on its `Settled:` line.
-- **Ends when:** the dispatch returns.
-- **Escalate when:** the same task stalls a second time: a decision under Detours and stops.
+1. Run `git status` and `git diff` on its task's files once.
+2. Resume it when the harness can still reach that subagent; otherwise dispatch the task again with the files it already changed on its `Settled:` line.
+3. A second stall of the same task is a decision under Detours and stops.
 
 ## Pre-flight
 
@@ -127,14 +122,12 @@ Base: <HEAD before the first task>
 
 On the `Subagents` line, write the resolved model names, never bare tier labels; `resolved from` names the instruction file you mapped the tiers onto, or `harness fallback`. A solo run's line reads `Subagents: heavy = <model> (adversarial review) — implementation inline · resolved from <source>`.
 
-Completion criterion: the plan's Progress block opens with this run's filled Pre-flight lines, written before any other edit, commit, or dispatch.
-
 ## Implement
 
 Before the first task:
 
 - Read the `## Verification language` and `## Code language` sections of [VOCABULARY.md](VOCABULARY.md), plus the **seam** entry above them, and the plan's **Global Constraints** section when it has one. Global Constraints bind every task alongside the task's own lines.
-- Read the `While implementing` and `Detours and stops` sections of [IMPLEMENTER-BRIEF.md](IMPLEMENTER-BRIEF.md). In a solo run, hold your inline work to them, and handle each finding they tell an implementer to return under Detours and stops below; in every run, hold your own fixes to them.
+- Read the `While implementing` and `Detours and stops` sections of [IMPLEMENTER-BRIEF.md](IMPLEMENTER-BRIEF.md). Hold your own edits to them, and in a solo run, handle each finding they tell an implementer to return under Detours and stops below.
 - Find each `Prototype:` line that names a winner, in the plan and in the spec its `Spec:` header names, and read the winning variant at the path it names, or the block copied beneath it. Each task that builds or reshapes a line's surface gets that line on its dispatch's `Prototype:` slot; in a solo run, build that surface from the variant yourself.
 - Run `git status --porcelain` and keep its file list: those files hold the user's uncommitted work.
 
@@ -148,8 +141,8 @@ Before the first task:
   4. **Record.** Flip the task's box and put the commit SHA right after the subject, ahead of any `— open:` or `— note:`. When the task took a detour, add its corrected fact to the plan's grounding in the same step, or rewrite in place the entry it contradicts, so a resumed run stops re-hitting the same stale detail.
   5. **Stage gate.** When this task closes a stage in the plan's Stages table, run every gate command the plan names. A red gate is fixed before the next task, unless the same command also fails at `Base` (Review step 1); that failure is a retro note.
 - The loop hands the turn back to the user in three cases:
-  1. Step 3's question about a pre-run file. With the user's answer, the loop carries on from step 3.
-  2. A step the plan writes for the user, such as a login, a credential, or a command only they may run. Ask once for every such step in the run's tasks through the Bound, and carry on with the answers.
+  1. Step 3's question about a pre-run file. With the answer, carry on from step 3.
+  2. A step the plan writes for the user, such as a login, a credential, or a command only they may run, when other tasks remain and none can run without it. Otherwise check its task's box, carry on, and list the step in the report.
   3. A **decision** from Detours and stops, which ends the run.
 
   Everything else leads straight to the next step in the same turn: a subagent's return, a check's output, a commit, a stage gate, a detour. A progress report between tasks is not a stopping point.
@@ -161,17 +154,16 @@ The plan's destination is frozen; the road is not. Settle every surprise that le
 
 - **Detour**: a bug, a stale detail (renamed symbol, moved file), or a failed assumption blocks the task, and the smallest fix still ships exactly what the plan promises. Fix it and note it for the retro's deviations; Task loop step 4 banks its corrected fact.
 - **Flaky test**: a test this run's commits added that passes and fails on the same tree. It is a detour, fixed before the next dispatch.
-- **Retro note**: a pre-existing bug off the plan's path. Record it for the retro and leave it unfixed, at Close the loop too.
+- **Retro note**: a pre-existing bug off the plan's path. Record it for the retro and leave it unfixed.
 - **Reroute**: a fix that would change what ships. It is a decision.
 - **Stop**: a `Stop if:` condition the plan wrote on the task, observed. Settle it before you stop anything:
-  1. Read the code the condition names and look for a route that code already offers, such as an existing parameter, helper, or pattern used the way its other callers use it, that ships exactly what the task promises and edits no code outside the task's own additions.
-  2. Such a route makes the stop a detour. Take it inline in a solo run, or dispatch the task again with the route on its `Settled:` line ([DISPATCH.md](DISPATCH.md)), and send the task back to Task loop step 2.
+  1. Read the code the condition names for a route it already offers, such as an existing parameter, helper, or pattern used the way its other callers use it, that ships exactly what the task promises and edits no code outside the task's own additions.
+  2. Such a route makes the stop a detour. Take it inline in a solo run, or dispatch the task again with the route on its `Settled:` line, then return to Task loop step 2.
   3. A stop with no such route is a decision.
 - **Stuck check**: a check that still fails after two fixes. Diagnose it yourself:
   1. Read its output and the code it names, and run a **probe** when the output leaves the cause open. The diagnosis is done when you can name the cause and quote the output line or probe reading that shows it.
-  2. When your probes leave the cause open, the stuck check is a decision.
-  3. When the fix for that cause still ships what the plan promises, make one more fix that carries the diagnosis, inline in a solo run or by dispatching the task again with the diagnosis on its `Settled:` line, and send the task back to Task loop step 2.
-  4. A check that fails after that fix is a decision.
+  2. When the fix for that cause still ships what the plan promises, make one more fix that carries the diagnosis, inline in a solo run or by dispatch with the diagnosis on its `Settled:` line, then return to Task loop step 2.
+  3. A cause your probes leave open, or a check that fails after that fix, is a decision.
 - **Decision**: stop the run, leaving the task unchecked and its edits uncommitted, and name those files in your report. In a parallel run, first finish Task loop steps 2 to 5 for every other task that returned. Then finish as a short run.
 
 ## Short run
@@ -180,7 +172,7 @@ A **short run** skips Review, Close the loop, and Retro, since the review reads 
 
 1. Read each unchecked task's text against this run's diff. On its line, append `— open: <a question this run raised about it>` or `— note: <an interface, path, or contract its task text no longer matches>`, as many as apply. A task this run did not affect gets `— note: unaffected`, unless its line already carries one.
 2. On each task that landed this run, append `— note: <one line>` per observation the retro would otherwise have carried.
-3. Add each corrected repo fact, detour or not, with its evidence to the plan's grounding: one line per fact, or a rewrite in place of the entry it contradicts.
+3. Add each corrected repo fact, detour or not, with its evidence to the plan's grounding, as Task loop step 4 does.
 4. Under the Progress block's `Base:` line, write `Stopped: <why> — resume at Task <N>`; the run that resumes overwrites it.
 
 ```
@@ -195,8 +187,6 @@ Stopped: Task 2's Stop if observed, every route sets JSON — resume at Task 2
    - the tasks that landed this run with their commit SHAs, or that none did;
    - the tasks that remain, and `/lite-execute <plan path>` to resume;
    - when a decision ended the run, put that decision to the user: what you found, the check's output where there is one, and numbered options with your recommendation marked.
-
-Completion criterion: every unchecked task was read against this run's diff and its line carries an `— open:` or `— note:`, the `Stopped:` line names the resume point, and a run that a decision ended gives that decision's numbered options in its report.
 
 ## Review
 
@@ -215,28 +205,27 @@ Once every box is checked:
    Vocabulary: <absolute path to this skill's VOCABULARY.md>
    ```
 
-   No dispatch carries a rule file's path or text: the reviewer reads the repo's `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` themselves, as the review brief tells them to. Reviewers read `REVIEW.md` as it stood at `Base`, so a diff cannot change its own review, while a rule the diff rewrites in `CLAUDE.md` or `AGENTS.md` governs the diff's code, because a convention and the code that follows it often change in one diff.
-4. Fix every `CONFIRMED` finding the reviewer returns, one at a time, so two fixers never share the worktree, and re-run the check that covers it, or record it in the retro's deviations with the reason it stands. A finding whose fix would reverse a recorded user decision goes to Close the loop as a decision. Commit the fixes as in step 1. A finding that names a class is fixed at every site it lists, because a sibling left behind is the next review's finding:
+   No dispatch carries a rule file's path or text: the reviewer reads the repo's own, `REVIEW.md` as it stood at `Base`, so a diff cannot change its own review.
+4. Fix every `CONFIRMED` finding the reviewer returns, never with two fixers in the worktree at once, and re-run the check that covers it, or record it in the retro's deviations with the reason it stands. A finding whose fix would reverse a recorded user decision goes to Close the loop as a decision. Commit the fixes as in step 1. A finding that names a class is fixed at every site it lists, because a sibling left behind is the next review's finding:
    - A fix that changes behavior gets a failing test first at each seam the sites sit behind; sites behind one seam share one test.
    - Re-run the class search before you commit, and read its output for an instance left.
-   - A fix to a site on lines `git diff <Base>..HEAD` neither added nor changed lands in a commit apart from the fixes to sites on lines it did. A site on an untouched line of a changed file counts as outside.
+   - A fix on a line `git diff <Base>..HEAD` neither added nor changed, even in a changed file, lands in a commit apart from the fixes on lines it did.
    - A site whose fix would change a contract the plan or the spec names is not fixed: fix the class's other sites first, and carry it to Close the loop as a decision. The class finding stays open until the user answers.
 
    Record each `PRE-EXISTING` finding for the retro and fix none: the diff did not introduce it.
-
-Completion criterion: every `CONFIRMED` finding is fixed and re-verified by the same check, recorded in the retro's deviations with the reason it stands, or carried to Close the loop as a decision, every class search ran after its fix, and every `PRE-EXISTING` finding is recorded for the retro, unfixed.
 
 ## Close the loop
 
 Before the retro:
 
-1. Settle every loose end with a command, read, or test this session: what earlier short runs left on the Progress lines, reviewer findings, plan risks, and your own "worth noting" observations. A loose end survives only as a decision the user must make or an action only a human can perform, written with your recommendation. A pre-existing bug off the plan's path is not a loose end: it stays a retro note, unfixed.
-2. A fact that cost this run a detour and would cost the next run the same, such as a fixture that breaks tests in a way the code does not show, a known flaky test, or a flag a toolchain command needs, outlives the effort. Append one line carrying its evidence to the repo's `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, or an ADR, whichever the repo already has, and commit it. With no such file, it survives as a decision naming the line and its target.
-3. A class the review confirmed at two or more sites outlives the effort the same way. Append one line stating the rule that prevents it to the repo's `AGENTS.md` or `CLAUDE.md`, whichever the repo has, counting a symlink from one to the other once, and commit it. With neither file, it survives as a decision naming the line and its target. The line goes to the instruction file, never `REVIEW.md`, so it serves the next implementer and the next reviewer.
-4. Before you commit a line steps 2 and 3 promote, read each symbol, path, count, and command it names against HEAD, so the line is true when it lands.
+1. Settle every loose end with a command, read, or test this session: what earlier short runs left on the Progress lines, reviewer findings, plan risks, and your own "worth noting" observations. A loose end survives only as a decision the user must make or an action only a human can perform, written with your recommendation. A pre-existing bug off the plan's path stays a retro note, unfixed.
+2. Append one line for each lesson that outlives the effort, to whichever of the named files the repo already has, counting a symlink from one to another once:
+   - **A fact that cost this run a detour** and would cost the next run the same, such as a fixture that breaks tests in a way the code does not show, a known flaky test, or a flag a toolchain command needs: the fact with its evidence, to `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, or an ADR.
+   - **A class the review confirmed at two or more sites**: the rule that prevents it, to `AGENTS.md` or `CLAUDE.md`, never `REVIEW.md`, so it serves the next implementer and the next reviewer.
+3. Read each symbol, path, count, and command the line names against HEAD, so it is true when it lands, then commit it. With no such file, it survives as a decision naming the line and its target.
 
 ## Retro
 
 1. Record the retro to `.crank/<slug>/retro.md`. Include, when each earns its place: what changed, verification run, review outcome, each pre-existing defect the review listed, deviations from the plan, where any promoted fact landed, and any surviving decisions.
 2. Ship the way the git rules in the instruction files loaded this session say: commit, merge, push, open a pull request, or release only as they direct, and leave each step they reserve for the user's ask.
-3. Tell the user the commit SHAs this run landed, what step 2 shipped, and the retro path; when nothing survived the loop-close, say the work is complete. When the loaded instruction files state no git rules, end with one `Next:` line naming the command that ships the work, such as `git merge <branch>` from the default branch. Then stop.
+3. Tell the user the commit SHAs this run landed, what step 2 shipped, the retro path, and each decision or step left for them; when nothing survived the loop-close, say the work is complete. When the loaded instruction files state no git rules, end with one `Next:` line naming the command that ships the work, such as `git merge <branch>` from the default branch. Then stop.

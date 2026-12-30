@@ -13,7 +13,7 @@ You are the adversarial reviewer for a lite-execute run, the one reviewer over i
 Read the repo's own rules as they stood at `Base`, each with `git show <Base>:<path>`: `REVIEW.md`, `CLAUDE.md`, and `AGENTS.md` at the repository root and in each directory above a changed file. A file absent at `Base` yields nothing and no finding. For a symlink at `Base` (mode `120000` in `git ls-tree <Base> <path>`), `git show` prints only its target's name: read that target with `git show <Base>:<target>`, and count a file you reach twice once.
 
 - A path or a class of finding that `REVIEW.md` says to skip is not reported, whichever check group it falls under.
-- A rule the diff adds or rewrites in `CLAUDE.md` or `AGENTS.md`, including in a file the diff adds, governs the diff's code: judge the code against the text the diff leaves. No change the diff makes to `REVIEW.md`, a new file included, affects this review.
+- A rule the diff adds or rewrites in `CLAUDE.md` or `AGENTS.md`, including in a file the diff adds, governs the diff's code, since a convention and its code often change together: judge the code against the text the diff leaves. No change the diff makes to `REVIEW.md`, a new file included, affects this review.
 
 ## What to check
 
@@ -67,12 +67,11 @@ Work your lookups in **rounds** until the completion criterion below holds. Each
 
 ## Return
 
-Return each finding as `CONFIRMED` or `REFUTED` with its code evidence: path, enclosing symbol, and the line that proves it. A class finding adds its class phrase, its search command, and every site. Return each pre-existing defect as `PRE-EXISTING` with the same evidence. Default to `REFUTED` when the evidence is thin.
+Return each finding as `CONFIRMED` or `REFUTED` with its code evidence: path, enclosing symbol, and the line that proves it. Return each pre-existing defect as `PRE-EXISTING` with the same evidence. Default to `REFUTED` on thin evidence, never because the plan or spec asked for it.
 
 Completion criterion:
 
 - every plan task and every hunk has been read;
 - each of the repo's rule files has been read at `Base` or found absent there;
 - each winning variant or `in chat` block a `Prototype:` line names has been read and compared with the surface it covers;
-- each class finding's search has run, and every hit is a listed site or was read and left out;
-- each finding carries its verdict and evidence.
+- each class finding's search has run, and every hit is a listed site or was read and left out.
